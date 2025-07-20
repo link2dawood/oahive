@@ -1,0 +1,48 @@
+<?php
+
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\CampaignController;
+use App\Http\Controllers\ContextualCampaignController;
+
+use Illuminate\Support\Facades\Route;
+
+
+
+// Route::get('/dashboard', function () {
+//     return view('dashboard');
+// })->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+Route::get('/', function () {
+    return redirect('/dashboard');
+});
+ Route::get('/dashboard', [CampaignController::class, 'dashboard'])->name('dashboard');
+
+ Route::get('/create/campaign', [CampaignController::class, 'index'])->name('create.campaign');
+ Route::post('store/campaign', [CampaignController::class, 'store'])->name('campaign.store');
+  Route::get('/campaign/edit/{id}', [CampaignController::class, 'edit'])->name('campaign.edit');
+  Route::post('/campaign/edit/{id}', [CampaignController::class, 'update'])->name('campaign.edit');
+  Route::get('/campaign/delete/{id}', [CampaignController::class, 'destroy'])->name('campaign.delete');
+
+    Route::get('/contextual/campaign', [ContextualCampaignController::class, 'index'])->name('contextual.campaign');
+    Route::post('/contextual/campaign/store', [ContextualCampaignController::class, 'store'])->name('contextual.campaign.store');
+    Route::get('/contextual/campaign/edit/{id}', [ContextualCampaignController::class, 'edit'])->name('contextual.campaign.edit');
+    Route::post('/contextual/campaign/edit/{id}', [ContextualCampaignController::class, 'update'])->name('contextual.campaign.update');
+    Route::get('/contextual/campaign/delete/{id}', [ContextualCampaignController::class, 'destroy'])->name('contextual.campaign.delete');
+
+
+
+
+
+
+
+
+
+
+});
+
+require __DIR__.'/auth.php';
