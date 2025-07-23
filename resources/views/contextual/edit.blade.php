@@ -17,6 +17,12 @@
                     <div class="card-body px-4 pb-4">
                         <form action="{{ route('contextual.campaign.update', $campaign->id ?? '') }}" method="POST">
                             @csrf
+
+
+                            <input type="hidden" name="user_id" value="{{ auth()->user()->id }} ">
+
+
+
                             <!-- Campaign Name -->
                             <div class="form-group mb-4">
                                 <label for="campaignName" class="form-label font-weight-medium text-dark">Campaign Name</label>

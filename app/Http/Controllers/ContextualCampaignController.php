@@ -31,11 +31,12 @@ class ContextualCampaignController extends Controller
         $campaign->link = $request->link;
         $campaign->head_tracking = @$request->head_tracking;
         $campaign->body_tracking = @$request->body_tracking;
+        $campaign->user_id = auth()->user()->id;
         $campaign->save();
 
         // Handle keywords - check if it's string or array
         $keywordsInput = $request->keywords ?? '';
-        
+
         if (is_string($keywordsInput)) {
             // If it's a comma-separated string
             $keywords = array_filter(array_map('trim', explode(',', $keywordsInput)));
@@ -43,7 +44,7 @@ class ContextualCampaignController extends Controller
             // If it's already an array
             $keywords = is_array($keywordsInput) ? $keywordsInput : [];
         }
-        
+
         foreach ($keywords as $keyword) {
             if (!empty(trim($keyword))) {
                 KeyWord::create([
@@ -65,6 +66,7 @@ class ContextualCampaignController extends Controller
         $campaign->link = $request->link;
         $campaign->head_tracking = @$request->head_tracking;
         $campaign->body_tracking = @$request->body_tracking;
+        $campaign->user_id = auth()->user()->id;
         $campaign->save();
 
         // Delete existing keywords
@@ -72,7 +74,7 @@ class ContextualCampaignController extends Controller
 
         // Handle keywords - check if it's string or array
         $keywordsInput = $request->keywords ?? '';
-        
+
         if (is_string($keywordsInput)) {
             // If it's a comma-separated string
             $keywords = array_filter(array_map('trim', explode(',', $keywordsInput)));
@@ -80,7 +82,7 @@ class ContextualCampaignController extends Controller
             // If it's already an array
             $keywords = is_array($keywordsInput) ? $keywordsInput : [];
         }
-        
+
         foreach ($keywords as $keyword) {
             if (!empty(trim($keyword))) {
                 KeyWord::create([
@@ -99,13 +101,13 @@ class ContextualCampaignController extends Controller
     public function generateLink($id)
     {
         $campaign = ContextualCampaign::with('keywords')->findOrFail($id);
-        
+
         // Generate the contextual link URL
         $contextualUrl = route('contextual.campaign.execute', [
             'id' => $campaign->id,
             'token' => $this->generateSecureToken($campaign)
         ]);
-        
+
         return response()->json([
             'success' => true,
             'campaign_link' => $contextualUrl,
@@ -120,7 +122,7 @@ class ContextualCampaignController extends Controller
     public function executeCampaign($id, Request $request)
     {
         $campaign = ContextualCampaign::with('keywords')->findOrFail($id);
-        
+
         // Validate token
         $expectedToken = $this->generateSecureToken($campaign);
         if ($request->get('token') !== $expectedToken) {
@@ -130,7 +132,7 @@ class ContextualCampaignController extends Controller
         // Get marketplace domain
         $marketplaceDomains = [
             'com' => 'amazon.com',
-            'ca' => 'amazon.ca', 
+            'ca' => 'amazon.ca',
             'com.mx' => 'amazon.com.mx',
             'co.uk' => 'amazon.co.uk',
             'de' => 'amazon.de',
@@ -141,12 +143,12 @@ class ContextualCampaignController extends Controller
             'co.jp' => 'amazon.co.jp',
             'com.br' => 'amazon.com.br'
         ];
-        
+
         $domain = $marketplaceDomains[$campaign->market_place] ?? 'amazon.com';
-        
+
         // Log campaign execution
         $this->logCampaignExecution($campaign, $request);
-        
+
         // Return the contextual search page
         return view('contextual.execute', compact('campaign', 'domain'));
     }
@@ -158,11 +160,11 @@ class ContextualCampaignController extends Controller
     {
         $campaign = ContextualCampaign::with('keywords')->findOrFail($id);
         $keyword = $request->get('keyword');
-        
+
         // Get marketplace domain
         $marketplaceDomains = [
             'com' => 'amazon.com',
-            'ca' => 'amazon.ca', 
+            'ca' => 'amazon.ca',
             'com.mx' => 'amazon.com.mx',
             'co.uk' => 'amazon.co.uk',
             'de' => 'amazon.de',
@@ -173,12 +175,12 @@ class ContextualCampaignController extends Controller
             'co.jp' => 'amazon.co.jp',
             'com.br' => 'amazon.com.br'
         ];
-        
+
         $domain = $marketplaceDomains[$campaign->market_place] ?? 'amazon.com';
-        
+
         // Build search URL
         $searchUrl = "https://{$domain}/s?k=" . urlencode($keyword) . "&ref=contextual_search_{$campaign->id}";
-        
+
         return response()->json([
             'success' => true,
             'search_url' => $searchUrl,
@@ -192,7 +194,7 @@ class ContextualCampaignController extends Controller
     public function getFinalUrl($id, Request $request)
     {
         $campaign = ContextualCampaign::findOrFail($id);
-        
+
         // If destination URL is provided, use it
         if (!empty($campaign->link)) {
             return response()->json([
@@ -201,11 +203,11 @@ class ContextualCampaignController extends Controller
                 'type' => 'destination_url'
             ]);
         }
-        
+
         // Otherwise, build ASIN URL
         $marketplaceDomains = [
             'com' => 'amazon.com',
-            'ca' => 'amazon.ca', 
+            'ca' => 'amazon.ca',
             'com.mx' => 'amazon.com.mx',
             'co.uk' => 'amazon.co.uk',
             'de' => 'amazon.de',
@@ -216,10 +218,10 @@ class ContextualCampaignController extends Controller
             'co.jp' => 'amazon.co.jp',
             'com.br' => 'amazon.com.br'
         ];
-        
+
         $domain = $marketplaceDomains[$campaign->market_place] ?? 'amazon.com';
         $asinUrl = "https://{$domain}/dp/{$campaign->asin}?ref=contextual_campaign_{$campaign->id}";
-        
+
         return response()->json([
             'success' => true,
             'final_url' => $asinUrl,

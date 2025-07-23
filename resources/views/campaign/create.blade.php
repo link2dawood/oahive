@@ -16,6 +16,14 @@
                     <div class="card-body px-4 pb-4">
                         <form action="{{ route('campaign.store') }}" method="POST" enctype="multipart/form-data">
                             @csrf
+
+
+                            <input type="hidden" name="user_id" value="{{ auth()->user()->id }} ">
+
+
+                                <!-- User Selection for Admins -->
+
+
                             <!-- Campaign Name -->
                             <div class="form-group mb-4">
                                 <label for="campaignName" class="form-label font-weight-medium text-dark">Campaign Name</label>

@@ -23,7 +23,7 @@
         </div>
       </div>
     </div>
-    
+
     {{-- Google Redirect Campaigns Section --}}
     <div class="row mb-5">
       <div class="col-12">
@@ -41,7 +41,7 @@
               </a>
             </div>
           </div>
-          
+
           <div class="card-body p-0">
             <!-- Sorting Controls -->
             <div class="px-4 py-3 bg-light border-bottom">
@@ -62,7 +62,7 @@
                 </div>
               </div>
             </div>
-            
+
             <!-- Google Campaigns Table -->
             <div class="table-responsive">
               <table class="table table-hover mb-0" id="googleCampaignsTable">
@@ -116,7 +116,7 @@
                     </td>
                     <!-- In the Google Campaigns table, add this button -->
                     <td class="align-middle text-center">
-                      <button class="btn btn-outline-primary btn-sm get-campaign-link" 
+                      <button class="btn btn-outline-primary btn-sm get-campaign-link"
                       data-id="{{ $campaign->id }}"
                       title="Get Campaign Link">
                       <i class="fas fa-link mr-1"></i>
@@ -124,14 +124,14 @@
                     </button>
                   </td>
                   <td class="align-middle text-center">
-                    <a href="{{ route('campaign.edit', $campaign->id ?? 0) }}" 
-                      class="btn btn-outline-warning btn-sm" 
+                    <a href="{{ route('campaign.edit', $campaign->id ?? 0) }}"
+                      class="btn btn-outline-warning btn-sm"
                       title="Edit Campaign">
                       <i class="fas fa-edit"></i>
                     </a>
                   </td>
                   <td class="align-middle text-center">
-                    <button class="btn btn-outline-danger btn-sm delete-btn" 
+                    <button class="btn btn-outline-danger btn-sm delete-btn"
                     data-id="{{ $campaign->id ?? 0 }}"
                     data-name="{{ $campaign->name ?? 'Campaign' }}"
                     data-type="google"
@@ -180,7 +180,7 @@
           </a>
         </div>
       </div>
-      
+
       <div class="card-body p-0">
         <!-- Sorting Controls -->
         <div class="px-4 py-3 bg-light border-bottom">
@@ -201,7 +201,7 @@
             </div>
           </div>
         </div>
-        
+
         <!-- Contextual Campaigns Table -->
         <div class="table-responsive">
           <table class="table table-hover mb-0" id="contextualCampaignsTable">
@@ -255,7 +255,7 @@
                 </td>
                 <!-- Add this button next to your existing Copy Link button -->
                 <td class="align-middle text-center">
-                  <button class="btn btn-outline-info btn-sm get-contextual-link" 
+                  <button class="btn btn-outline-info btn-sm get-contextual-link"
                   data-id="{{ $campaign_new->id }}"
                   title="Get Contextual Link">
                   <i class="fas fa-link mr-1"></i>
@@ -263,14 +263,14 @@
                 </button>
               </td>
               <td class="align-middle text-center">
-                <a href="{{ route('contextual.campaign.edit', $campaign_new->id ?? 0) }}" 
-                  class="btn btn-outline-warning btn-sm" 
+                <a href="{{ route('contextual.campaign.edit', $campaign_new->id ?? 0) }}"
+                  class="btn btn-outline-warning btn-sm"
                   title="Edit Campaign">
                   <i class="fas fa-edit"></i>
                 </a>
               </td>
               <td class="align-middle text-center">
-                <button class="btn btn-outline-danger btn-sm delete-btn" 
+                <button class="btn btn-outline-danger btn-sm delete-btn"
                 data-id="{{ $campaign_new->id ?? 0 }}"
                 data-name="{{ $campaign_new->name ?? 'Campaign' }}"
                 data-type="contextual"
@@ -377,22 +377,22 @@
   .bg-light {
     background-color: #f8f9fa !important;
   }
-  
+
   .card {
     border-radius: 12px;
     transition: box-shadow 0.15s ease-in-out;
   }
-  
+
   .card:hover {
     box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
   }
-  
+
   .campaign-avatar {
     font-weight: 600;
     font-size: 0.9rem;
     text-transform: uppercase;
   }
-  
+
   .table th {
     font-weight: 600;
     color: #495057;
@@ -400,53 +400,53 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
-  
+
   .sortable {
     cursor: pointer;
     user-select: none;
   }
-  
+
   .sortable:hover {
     background-color: #e9ecef;
   }
-  
+
   .keywords-container {
     max-width: 300px;
   }
-  
+
   .badge {
     font-size: 0.75rem;
   }
-  
+
   .btn-copy {
     min-width: 100px;
   }
-  
+
   .btn-copy.copied {
     background-color: #28a745;
     border-color: #28a745;
     color: white;
   }
-  
+
   .table-hover tbody tr:hover {
     background-color: rgba(0,123,255,0.1);
   }
-  
+
   .modal-content {
     border-radius: 12px;
     border: none;
     box-shadow: 0 10px 30px rgba(0,0,0,0.1);
   }
-  
+
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(-10px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  
+
   .fade-in {
     animation: fadeIn 0.3s ease-in;
   }
-  
+
   code {
     font-size: 0.85rem;
   }
@@ -463,7 +463,7 @@
       const button = $(this);
       const link = button.data('link');
       const originalText = button.html();
-      
+
       if (navigator.clipboard) {
         navigator.clipboard.writeText(link).then(() => {
           showCopySuccess(button, originalText);
@@ -480,9 +480,9 @@ $('.get-contextual-link').on('click', function() {
   const campaignId = $(this).data('id');
   const button = $(this);
   const originalText = button.html();
-  
+
   button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Generating...');
-  
+
   // Using fetch instead of $.get
   fetch(`/contextual/campaign/link/${campaignId}`)
     .then(response => response.json())
@@ -492,7 +492,7 @@ $('.get-contextual-link').on('click', function() {
         navigator.clipboard.writeText(data.campaign_link).then(() => {
           button.removeClass('btn-outline-info').addClass('btn-success');
           button.html('<i class="fas fa-check mr-1"></i>Copied!');
-          
+
           setTimeout(() => {
             button.removeClass('btn-success').addClass('btn-outline-info');
             button.html(originalText);
@@ -516,9 +516,9 @@ $('.get-campaign-link').on('click', function() {
   const campaignId = $(this).data('id');
   const button = $(this);
   const originalText = button.html();
-  
+
   button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Generating...');
-  
+
   // Using fetch instead of $.get
   fetch(`/campaign/link/${campaignId}`)
     .then(response => response.json())
@@ -528,7 +528,7 @@ $('.get-campaign-link').on('click', function() {
         navigator.clipboard.writeText(data.campaign_link).then(() => {
           button.removeClass('btn-outline-primary').addClass('btn-success');
           button.html('<i class="fas fa-check mr-1"></i>Copied!');
-          
+
           setTimeout(() => {
             button.removeClass('btn-success').addClass('btn-outline-primary');
             button.html(originalText);
@@ -549,13 +549,13 @@ $('.get-campaign-link').on('click', function() {
     function showCopySuccess(button, originalText) {
       button.removeClass('btn-outline-secondary').addClass('btn-success copied');
       button.html('<i class="fas fa-check mr-1"></i>Copied!');
-      
+
       setTimeout(() => {
         button.removeClass('btn-success copied').addClass('btn-outline-secondary');
         button.html(originalText);
       }, 2000);
     }
-    
+
     function fallbackCopy(text, button, originalText) {
       const tempInput = document.createElement('input');
       tempInput.value = text;
@@ -565,51 +565,51 @@ $('.get-campaign-link').on('click', function() {
       document.body.removeChild(tempInput);
       showCopySuccess(button, originalText);
     }
-    
+
     // Delete confirmation
     $('.delete-btn').on('click', function() {
       const id = $(this).data('id');
       const name = $(this).data('name');
       const type = $(this).data('type');
-      
+
       $('#campaignName').text(name);
-      
+
       let deleteUrl;
       if (type === 'google') {
         deleteUrl = `{{ url('/campaign/delete/') }}/${id}`;
       } else {
         deleteUrl = `{{ url('/contextual/campaign/delete/') }}/${id}`;
       }
-      
+
       $('#deleteLink').attr('href', deleteUrl);
       $('#deleteModal').modal('show');
     });
-    
+
     // Table sorting
     $('.sortable').on('click', function() {
       const table = $(this).closest('table');
       const column = $(this).data('column');
       const currentSort = $(this).data('current-sort') || 'none';
       const newSort = currentSort === 'asc' ? 'desc' : 'asc';
-      
+
       // Update sort indicator
       table.find('.sortable i.fa-sort, i.fa-sort-up, i.fa-sort-down')
       .removeClass('fa-sort-up fa-sort-down')
       .addClass('fa-sort');
-      
+
       const icon = $(this).find('i:last');
       icon.removeClass('fa-sort')
       .addClass(newSort === 'asc' ? 'fa-sort-up' : 'fa-sort-down');
-      
+
       $(this).data('current-sort', newSort);
-      
+
       // Sort table rows
       const tbody = table.find('tbody');
       const rows = tbody.find('tr').toArray();
-      
+
       rows.sort((a, b) => {
         let aVal, bVal;
-        
+
         if (column === 'name') {
           aVal = $(a).find('h6').text().toLowerCase();
           bVal = $(b).find('h6').text().toLowerCase();
@@ -617,33 +617,33 @@ $('.get-campaign-link').on('click', function() {
           aVal = $(a).find('code').text().toLowerCase();
           bVal = $(b).find('code').text().toLowerCase();
         }
-        
+
         if (newSort === 'asc') {
           return aVal.localeCompare(bVal);
         } else {
           return bVal.localeCompare(aVal);
         }
       });
-      
+
       tbody.empty().append(rows);
     });
-    
+
     // Sort buttons
     $('.sort-btn').on('click', function() {
       const sort = $(this).data('sort');
       const tableType = $(this).data('table');
       const table = tableType === 'google' ? '#googleCampaignsTable' : '#contextualCampaignsTable';
-      
+
       // Update active button
       $(this).siblings().removeClass('active');
       $(this).addClass('active');
-      
+
       // Trigger sort on name column
       const nameColumn = $(table).find('.sortable[data-column="name"]');
       nameColumn.data('current-sort', sort === 'asc' ? 'desc' : 'asc');
       nameColumn.trigger('click');
     });
-    
+
     // Toast notification for actions
     function showToast(message, type = 'success') {
       const toast = $(`
@@ -658,10 +658,10 @@ $('.get-campaign-link').on('click', function() {
                 <div class="toast-body">${message}</div>
             </div>
         `);
-      
+
       $('body').append(toast);
       toast.toast({delay: 3000}).toast('show');
-      
+
       toast.on('hidden.bs.toast', function() {
         $(this).remove();
       });

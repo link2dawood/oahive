@@ -16,8 +16,8 @@ class CampaignController extends Controller
      */
     public function dashboard()
     {
-        $campaigns = Campaign::with('keywords')->get();
-        $contextualCampaigns = ContextualCampaign::with('keywords')->get();
+        $campaigns = Campaign::with('keywords')->where('user_id',auth()->user()->id)->get();
+        $contextualCampaigns = ContextualCampaign::with('keywords')->where('user_id',auth()->user()->id)->get();
 
         return view('dashboard', compact('campaigns','contextualCampaigns'));
     }
@@ -36,6 +36,7 @@ class CampaignController extends Controller
         $campaign->asin = $request->asin;
         $campaign->market_place = $request->market_place;
         $campaign->mass = $request->mass;
+        $campaign->user_id = auth()->user()->id;
         $campaign->save();
 
         // Save keywords + weights
@@ -54,7 +55,7 @@ class CampaignController extends Controller
 
         // Generate the Google Redirect URL using the new logic
         $redirectUrl = $this->generateGoogleRedirectUrl($campaign, $keywords);
-        
+
         // Save the redirect URL as the campaign link
         $campaign->link = $redirectUrl;
         $campaign->save();
@@ -71,6 +72,7 @@ class CampaignController extends Controller
         $campaign->asin = $request->asin;
         $campaign->market_place = $request->market_place;
         $campaign->mass = $request->mass;
+        $campaign->user_id = auth()->user()->id;
         $campaign->save();
 
         // Delete old keywords
@@ -92,7 +94,7 @@ class CampaignController extends Controller
 
         // Regenerate the Google Redirect URL
         $redirectUrl = $this->generateGoogleRedirectUrl($campaign, $keywords);
-        
+
         // Update campaign link
         $campaign->link = $redirectUrl;
         $campaign->save();
@@ -108,7 +110,7 @@ class CampaignController extends Controller
         // Get marketplace domain mapping
         $marketplaceDomains = [
             'com' => 'www.amazon.com',
-            'ca' => 'www.amazon.ca', 
+            'ca' => 'www.amazon.ca',
             'com.mx' => 'www.amazon.com.mx',
             'co.uk' => 'www.amazon.co.uk',
             'de' => 'www.amazon.de',
@@ -119,18 +121,18 @@ class CampaignController extends Controller
             'co.jp' => 'www.amazon.co.jp',
             'com.br' => 'www.amazon.com.br'
         ];
-        
+
         $domain = $marketplaceDomains[$campaign->market_place] ?? 'www.amazon.com';
-        
+
         // Use the first keyword as the main search term, or generate from campaign name if no keywords
         $searchKeyword = !empty($keywords) ? $keywords[0] : str_replace(' ', '+', strtolower($campaign->name));
         $searchKeyword = str_replace(' ', '+', $searchKeyword);
-        
+
         // Generate unique identifiers
         $gclid = $this->generateGclid($campaign);
         $maasId = $this->generateMaasId($campaign);
         $affiliateTag = $this->getAffiliateTag($campaign);
-        
+
         // Build the URL components
         $baseUrl = "https://{$domain}/s";
         $params = [
@@ -141,15 +143,15 @@ class CampaignController extends Controller
             'tag' => $affiliateTag,
             'ref' => 'aa_' . $affiliateTag
         ];
-        
+
         // Add mass parameter if provided
         if (!empty($campaign->mass)) {
             $params['mass'] = $campaign->mass;
         }
-        
+
         // Build query string
         $queryString = http_build_query($params);
-        
+
         return $baseUrl . '?' . $queryString;
     }
 
@@ -191,7 +193,7 @@ class CampaignController extends Controller
     public function generateCampaignLink($id)
     {
         $campaign = Campaign::with('keywords')->findOrFail($id);
-        
+
         return response()->json([
             'success' => true,
             'campaign_link' => $campaign->link,
