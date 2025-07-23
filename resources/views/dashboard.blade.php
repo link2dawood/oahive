@@ -111,11 +111,21 @@
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.btn-copy').forEach(button => {
-            button.addEventListener('click', function () {
-                const link = this.getAttribute('data-link');
-                const tempInput = document.createElement('textarea');
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.btn-copy').forEach(function(button) {
+        button.addEventListener('click', function() {
+            const link = this.getAttribute('data-link');
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(link).then(() => {
+                    // Optional: show a success message
+                    this.textContent = '✅ Copied!';
+                    setTimeout(() => {
+                        this.textContent = '🔗 Copy Campaign Link';
+                    }, 1500);
+                });
+            } else {
+                // Fallback for older browsers
+                const tempInput = document.createElement('input');
                 tempInput.value = link;
                 document.body.appendChild(tempInput);
                 tempInput.select();
@@ -125,9 +135,10 @@
                 setTimeout(() => {
                     this.textContent = '🔗 Copy Campaign Link';
                 }, 1500);
-            });
+            }
         });
     });
+});
 </script>
 @endpush
 @endsection

@@ -1,279 +1,511 @@
 @extends('layouts.app')
 
 @section('content')
-    {{-- Your custom styles remain the same --}}
-        <style>
-        body {
-            background-color: #f8f9fa;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-        .form-container {
-            max-width: 700px;
-            margin: 50px auto;
-            background: white;
-            padding: 40px;
-            border-radius: 8px;
-
-        }
-        .form-title {
-            color: #495057;
-            font-size: 24px;
-            font-weight: 500;
-            margin-bottom: 30px;
-            display: flex;
-            align-items: center;
-        }
-        .form-title i {
-            margin-right: 10px;
-            color: #6c757d;
-        }
-        .form-label {
-            color: #495057;
-            font-weight: 500;
-            margin-bottom: 8px;
-        }
-        .form-control {
-            border: 1px solid #ced4da;
-            border-radius: 4px;
-            padding: 10px 12px;
-            font-size: 14px;
-            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-        }
-        .form-control:focus {
-            border-color: #80bdff;
-            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
-        }
-        .marketplace-container {
-            position: relative;
-        }
-        .marketplace-tab {
-            background-color: #e9ecef;
-            color: #495057;
-            border: 1px solid #ced4da;
-            border-radius: 4px 0 0 4px;
-            padding: 10px 16px;
-            font-size: 14px;
-            font-weight: 500;
-            border-right: none;
-            display: inline-block;
-            margin-bottom: 0;
-        }
-        .marketplace-input {
-            border-radius: 0 4px 4px 0 !important;
-            border-left: none;
-        }
-        .btn-create {
-            background-color: #28a745;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 4px;
-            font-weight: 500;
-            transition: background-color 0.15s ease-in-out;
-        }
-        .btn-create:hover {
-            background-color: #218838;
-            color: white;
-        }
-        .btn-create i {
-            margin-right: 8px;
-        }
-        .file-input-container {
-            position: relative;
-        }
-        .file-input-label {
-            background-color: #e9ecef;
-            color: #495057;
-            border: 1px solid #ced4da;
-            border-radius: 4px 0 0 4px;
-            padding: 10px 16px;
-            font-size: 14px;
-            font-weight: 500;
-            border-right: none;
-            display: inline-block;
-            margin-bottom: 0;
-        }
-        .file-input-display {
-            border-radius: 0 4px 4px 0 !important;
-            border-left: none;
-            background-color: #f8f9fa;
-            color: #6c757d;
-        }
-        .download-link {
-            color: #007bff;
-            text-decoration: none;
-            font-size: 14px;
-            margin-top: 5px;
-            display: inline-block;
-        }
-        .download-link:hover {
-            text-decoration: underline;
-        }
-        .keyword-row {
-            display: flex;
-            gap: 15px;
-        }
-        .keyword-input {
-            flex: 1;
-        }
-        .weight-input {
-            width: 120px;
-        }
-        .mb-4 {
-            margin-bottom: 1.5rem !important;
-        }
-
-    #keywordTags .badge {
-        font-size: 0.9rem;
-        padding: 0.5em 0.75em;
-        display: inline-flex;
-        align-items: center;
-    }
-
-    #keywordTags .btn-close {
-        font-size: 0.7rem;
-        margin-left: 0.5rem;
-        padding: 0;
-    }
-
-    </style>
-
-    <x-slot name="header">
-        <h2 class="form-title">
-            <i class="fas fa-edit"></i>
-            Edit Contextual Campaign
-        </h2>
-
-        <div class="row">
-            <div class="col-6">
-                <form action="" method="POST" class="form-container">
-                    @csrf
-
-
-                    <!-- Campaign Name -->
-                    <div class="mb-4">
-                        <label class="form-label">Campaign Name</label>
-                        <input type="text" class="form-control" name="name" value="{{ $campaign->name }}" required>
+<div class="container-fluid bg-light min-vh-100 py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-white border-0 pt-4 pb-3">
+                        <h3 class="card-title mb-0 text-dark d-flex align-items-center">
+                            <i class="fas fa-edit text-muted mr-3"></i>
+                            Edit Contextual Campaign
+                        </h3>
+                        <small class="text-muted mt-1">Campaign ID: {{ $campaign->id ?? 'N/A' }}</small>
                     </div>
+                    
+                    <div class="card-body px-4 pb-4">
+                        <form action="{{ route('contextual.campaign.update', $campaign->id ?? '') }}" method="POST">
+                            @csrf
+                            
+                            <!-- Campaign Name -->
+                            <div class="form-group mb-4">
+                                <label for="campaignName" class="form-label font-weight-medium text-dark">Campaign Name</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-light border-right-0">
+                                            <i class="fas fa-tag text-muted"></i>
+                                        </span>
+                                    </div>
+                                    <input type="text" 
+                                           class="form-control form-control-lg border-left-0" 
+                                           name="name" 
+                                           id="campaignName" 
+                                           value="{{ $campaign->name ?? '' }}" 
+                                           placeholder="Enter campaign name" 
+                                           required>
+                                </div>
+                            </div>
 
-                    <!-- ASIN -->
-                    <div class="mb-4">
-                        <label class="form-label">ASIN</label>
-                        <div class="marketplace-container d-flex">
-                            <span class="marketplace-tab">ASIN</span>
-                            <input type="text" name="asin" class="form-control marketplace-input" value="{{ $campaign->asin }}" required>
-                        </div>
+                            <!-- ASIN -->
+                            <div class="form-group mb-4">
+                                <label for="asin" class="form-label font-weight-medium text-dark">ASIN</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-light border-right-0">
+                                            <i class="fas fa-barcode text-muted"></i>
+                                        </span>
+                                    </div>
+                                    <input type="text" 
+                                           name="asin" 
+                                           id="asin"
+                                           class="form-control form-control-lg border-left-0" 
+                                           value="{{ $campaign->asin ?? '' }}" 
+                                           placeholder="Enter ASIN" 
+                                           required>
+                                </div>
+                            </div>
+
+                            <!-- Marketplace -->
+                            <div class="form-group mb-4">
+                                <label class="form-label font-weight-medium text-dark">Marketplace</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-light border-right-0">
+                                            <i class="fas fa-globe text-muted"></i>
+                                        </span>
+                                    </div>
+                                    <select name="market_place" 
+                                            class="form-control form-control-lg border-left-0" 
+                                            required>
+                                        @php
+                                            $marketplaces = [
+                                                'com' => '🇺🇸 United States',
+                                                'ca' => '🇨🇦 Canada',
+                                                'com.mx' => '🇲🇽 Mexico',
+                                                'co.uk' => '🇬🇧 United Kingdom',
+                                                'de' => '🇩🇪 Germany',
+                                                'es' => '🇪🇸 Spain',
+                                                'fr' => '🇫🇷 France',
+                                                'co.in' => '🇮🇳 India',
+                                                'it' => '🇮🇹 Italy',
+                                                'co.jp' => '🇯🇵 Japan',
+                                                'com.br' => '🇧🇷 Brazil'
+                                            ];
+                                        @endphp
+                                        
+                                        @foreach ($marketplaces as $code => $country)
+                                            <option value="{{ $code }}" 
+                                                    {{ ($campaign->market_place ?? '') == $code ? 'selected' : '' }}>
+                                                {{ $country }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Destination Super URL -->
+                            <div class="form-group mb-4">
+                                <label for="link" class="form-label font-weight-medium text-dark">Destination Super URL</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-light border-right-0">
+                                            <i class="fas fa-link text-muted"></i>
+                                        </span>
+                                    </div>
+                                    <input type="url" 
+                                           name="link" 
+                                           id="link"
+                                           class="form-control form-control-lg border-left-0" 
+                                           value="{{ $campaign->link ?? '' }}" 
+                                           placeholder="https://amazon.com/your-product-link" 
+                                           required>
+                                </div>
+                                <small class="form-text text-muted mt-2">
+                                    <i class="fas fa-info-circle mr-1"></i>
+                                    The main destination URL for your campaign
+                                </small>
+                            </div>
+
+                            <!-- Keywords Section -->
+                            <div class="form-group mb-4">
+                                <label for="keywordInput" class="form-label font-weight-medium text-dark">Keywords</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-light border-right-0">
+                                            <i class="fas fa-tags text-muted"></i>
+                                        </span>
+                                    </div>
+                                    <input type="text" 
+                                           id="keywordInput" 
+                                           class="form-control form-control-lg border-left-0" 
+                                           placeholder="Type keyword and press Enter or comma to add">
+                                </div>
+                                <small class="form-text text-muted mt-2">
+                                    <i class="fas fa-keyboard mr-1"></i>
+                                    Press Enter or comma to add keywords. Click × to remove them.
+                                </small>
+                                
+                                <!-- Keywords Display -->
+                                <div id="keywordTags" class="mt-3">
+                                    @if(isset($campaign->keywords))
+                                        @foreach ($campaign->keywords as $keyword)
+                                            <span class="keyword-badge badge badge-primary mr-1 mb-2 d-inline-flex align-items-center">
+                                                {{ $keyword->name ?? '' }}
+                                                <input type="hidden" name="keyword[]" value="{{ $keyword->name ?? '' }}">
+                                                <button type="button" class="btn-close ml-2" aria-label="Remove">×</button>
+                                            </span>
+                                        @endforeach
+                                    @endif
+                                </div>
+                            </div>
+
+                            <!-- Tracking Settings -->
+                            <div class="card bg-light border-0 mb-4">
+                                <div class="card-header bg-transparent border-0 py-2">
+                                    <button type="button" 
+                                            class="btn btn-link text-decoration-none p-0 text-dark font-weight-medium" 
+                                            data-toggle="collapse" 
+                                            data-target="#trackingSettings"
+                                            aria-expanded="false">
+                                        <i class="fas fa-code mr-2"></i>
+                                        Tracking Settings
+                                        <small class="text-muted">(optional)</small>
+                                        <i class="fas fa-chevron-down float-right mt-1"></i>
+                                    </button>
+                                </div>
+                                <div class="collapse" id="trackingSettings">
+                                    <div class="card-body pt-0">
+                                        <!-- Head Tracking -->
+                                        <div class="form-group mb-3">
+                                            <label for="head_tracking" class="form-label font-weight-medium text-dark">Head Tracking Code</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-light border-right-0">
+                                                        <i class="fas fa-code text-muted"></i>
+                                                    </span>
+                                                </div>
+                                                <textarea name="head_tracking" 
+                                                          id="head_tracking"
+                                                          class="form-control border-left-0" 
+                                                          rows="3" 
+                                                          placeholder="<!-- Head tracking code goes here -->">{{ $campaign->head_tracking ?? '' }}</textarea>
+                                            </div>
+                                            <small class="form-text text-muted">
+                                                Code that will be placed in the &lt;head&gt; section
+                                            </small>
+                                        </div>
+
+                                        <!-- Body Tracking -->
+                                        <div class="form-group mb-0">
+                                            <label for="body_tracking" class="form-label font-weight-medium text-dark">Body Tracking Code</label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-light border-right-0">
+                                                        <i class="fas fa-code text-muted"></i>
+                                                    </span>
+                                                </div>
+                                                <textarea name="body_tracking" 
+                                                          id="body_tracking"
+                                                          class="form-control border-left-0" 
+                                                          rows="3" 
+                                                          placeholder="<!-- Body tracking code goes here -->">{{ $campaign->body_tracking ?? '' }}</textarea>
+                                            </div>
+                                            <small class="form-text text-muted">
+                                                Code that will be placed in the &lt;body&gt; section
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="form-group mb-0 pt-3 border-top">
+                                <div class="row">
+                                    <div class="col-sm-4">
+                                        <a href="{{ route('contextual.campaign') ?? '#' }}" 
+                                           class="btn btn-outline-secondary btn-lg btn-block">
+                                            <i class="fas fa-arrow-left mr-2"></i>
+                                            Back
+                                        </a>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <button type="button" 
+                                                class="btn btn-outline-danger btn-lg btn-block"
+                                                data-toggle="modal" 
+                                                data-target="#deleteModal">
+                                            <i class="fas fa-trash mr-2"></i>
+                                            Delete
+                                        </button>
+                                    </div>
+                                    <div class="col-sm-4">
+                                        <button type="submit" 
+                                                class="btn btn-success btn-lg btn-block">
+                                            <i class="fas fa-save mr-2"></i>
+                                            Update Campaign
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
                     </div>
-
-                    <!-- Marketplace -->
-                    <div class="mb-4">
-                        <label class="form-label">Marketplace</label>
-                        <div class="marketplace-container d-flex">
-                            <span class="marketplace-tab">Marketplace</span>
-                            <select name="market_place" class="form-control marketplace-input" required>
-                                @php
-                                    $options = ['com' => 'United States', 'ca' => 'Canada', 'com.mx' => 'Mexico', 'co.uk' => 'United Kingdom', 'de' => 'Germany', 'es' => 'Spain', 'fr' => 'France', 'co.in' => 'India', 'it' => 'Italy', 'co.jp' => 'Japan', 'com.br' => 'Brazil'];
-                                @endphp
-                                @foreach ($options as $val => $label)
-                                    <option value="{{ $val }}" @selected($campaign->market_place == $val)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Link -->
-                    <div class="mb-4">
-                        <label class="form-label">Destination Super URL</label>
-                        <div class="marketplace-container d-flex">
-                            <span class="marketplace-tab">Link</span>
-                            <input type="text" name="link" class="form-control marketplace-input" value="{{ $campaign->link }}" required>
-                        </div>
-                    </div>
-
-                    <!-- Head Tracking -->
-                    <div class="mb-4">
-                        <label class="form-label">Head Tracking (optional)</label>
-                        <div class="marketplace-container d-flex">
-                            <span class="marketplace-tab">Head Tracking</span>
-                            <textarea name="head_tracking" cols="50" rows="3">{{ $campaign->head_tracking }}</textarea>
-                        </div>
-                    </div>
-
-                    <!-- Body Tracking -->
-                    <div class="mb-4">
-                        <label class="form-label">Body Tracking (optional)</label>
-                        <div class="marketplace-container d-flex">
-                            <span class="marketplace-tab">Body Tracking</span>
-                            <textarea name="body_tracking" cols="50" rows="3">{{ $campaign->body_tracking }}</textarea>
-                        </div>
-                    </div>
-
-                    <!-- Keywords -->
-                    <div class="mb-3">
-                        <label for="keywordInput" class="form-label">Keywords</label>
-                        <input type="text" id="keywordInput" class="form-control" placeholder="Type a keyword and press Enter or comma" />
-
-                        <div id="keywordTags" class="mt-2">
-                            @foreach ($campaign->keywords as $keyword)
-                                <span class="badge bg-primary me-1 mb-1 d-inline-flex align-items-center">
-                                    {{ $keyword->name }}
-                                    <input type="hidden" name="keyword[]" value="{{ $keyword->name }}">
-                                    <button type="button" class="btn-close btn-close-white btn-sm ms-1" aria-label="Remove"></button>
-                                </span>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <!-- Submit -->
-                    <div class="mt-4">
-                        <button type="submit" class="btn btn-create">
-                            <i class="fas fa-check"></i>
-                            Update Campaign
-                        </button>
-                    </div>
-                </form>
+                </div>
             </div>
         </div>
-    </x-slot>
+    </div>
+</div>
 
-    {{-- Tag Input Script --}}
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script>
-        $(document).ready(function () {
-            const $input = $('#keywordInput');
-            const $tagContainer = $('#keywordTags');
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title text-danger" id="deleteModalLabel">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    Delete Contextual Campaign
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-1">Are you sure you want to delete this contextual campaign?</p>
+                <small class="text-muted">
+                    <strong>{{ $campaign->name ?? 'Campaign' }}</strong> - This action cannot be undone.
+                </small>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <a href="{{ route('contextual.campaign.delete', $campaign->id ?? '') }}" 
+                   class="btn btn-danger">
+                    <i class="fas fa-trash mr-1"></i>
+                    Delete Campaign
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
 
-            $input.on('keyup', function (e) {
-                if (e.key === 'Enter' || e.key === ',') {
-                    e.preventDefault();
-                    let keyword = $input.val().trim().replace(/,+$/, '');
-                    if (keyword !== '') {
-                        addKeywordTag(keyword);
-                        $input.val('');
-                    }
-                }
-            });
+<!-- Custom Styles for Bootstrap v4 -->
+<style>
+    .bg-light {
+        background-color: #f8f9fa !important;
+    }
+    
+    .form-label {
+        color: #495057;
+        font-weight: 500;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+    }
+    
+    .form-control:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
+    }
+    
+    .input-group-text {
+        color: #6c757d;
+        background-color: #f8f9fa;
+        border-color: #ced4da;
+    }
+    
+    .card {
+        border-radius: 12px;
+    }
+    
+    .card-header {
+        border-radius: 12px 12px 0 0 !important;
+    }
+    
+    .btn-success {
+        background-color: #28a745;
+        border-color: #28a745;
+        font-weight: 500;
+    }
+    
+    .btn-success:hover {
+        background-color: #218838;
+        border-color: #1e7e34;
+    }
+    
+    .keyword-badge {
+        font-size: 0.9rem;
+        padding: 0.5em 0.75em;
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    .keyword-badge .btn-close {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.2rem;
+        padding: 0;
+        margin-left: 0.5rem;
+        cursor: pointer;
+        line-height: 1;
+        opacity: 0.8;
+    }
+    
+    .keyword-badge .btn-close:hover {
+        opacity: 1;
+    }
+    
+    @keyframes fadeIn {
+        from { 
+            opacity: 0; 
+            transform: translateY(-10px); 
+        }
+        to { 
+            opacity: 1; 
+            transform: translateY(0); 
+        }
+    }
+    
+    .modal-content {
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    
+    .btn-link:focus {
+        box-shadow: none;
+    }
+    
+    .text-danger {
+        color: #dc3545 !important;
+    }
+    
+    .btn-outline-danger:hover {
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+    
+    .collapse-icon {
+        transition: transform 0.3s ease;
+    }
+    
+    .collapsed .collapse-icon {
+        transform: rotate(-90deg);
+    }
+</style>
 
-            function addKeywordTag(keyword) {
-                const tag = $(`
-                    <span class="badge bg-primary me-1 mb-1 d-inline-flex align-items-center">
-                        ${keyword}
-                        <input type="hidden" name="keyword[]" value="${keyword}">
-                        <button type="button" class="btn-close btn-close-white btn-sm ms-1" aria-label="Remove"></button>
-                    </span>
-                `);
+<!-- jQuery and Bootstrap JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
 
-                $tagContainer.append(tag);
+<script>
+$(document).ready(function () {
+    const $input = $('#keywordInput');
+    const $tagContainer = $('#keywordTags');
 
-                tag.find('.btn-close').on('click', function () {
-                    tag.remove();
-                });
+    // Add keyword functionality
+    $input.on('keyup', function (e) {
+        if (e.key === 'Enter' || e.key === ',') {
+            e.preventDefault();
+            let keyword = $input.val().trim().replace(/,+$/, '');
+            if (keyword !== '') {
+                addKeywordTag(keyword);
+                $input.val('');
             }
+        }
+    });
 
-            // Enable removing preloaded tags
-            $('.btn-close').on('click', function () {
-                $(this).parent().remove();
+    // Function to add keyword tag
+    function addKeywordTag(keyword) {
+        // Check if keyword already exists
+        let exists = false;
+        $tagContainer.find('input[name="keyword[]"]').each(function() {
+            if ($(this).val().toLowerCase() === keyword.toLowerCase()) {
+                exists = true;
+                return false;
+            }
+        });
+        
+        if (exists) {
+            // Show brief highlight or message
+            $input.addClass('is-invalid');
+            setTimeout(() => $input.removeClass('is-invalid'), 1000);
+            return;
+        }
+
+        const tag = $(`
+            <span class="keyword-badge badge badge-primary mr-1 mb-2 d-inline-flex align-items-center">
+                ${keyword}
+                <input type="hidden" name="keyword[]" value="${keyword}">
+                <button type="button" class="btn-close ml-2" aria-label="Remove">×</button>
+            </span>
+        `);
+
+        $tagContainer.append(tag);
+
+        // Add remove functionality to new tag
+        tag.find('.btn-close').on('click', function () {
+            tag.fadeOut(300, function() {
+                tag.remove();
+                updateKeywordCount();
             });
         });
-    </script>
+        
+        updateKeywordCount();
+    }
+
+    // Enable removing preloaded tags
+    $(document).on('click', '.btn-close', function () {
+        $(this).parent().fadeOut(300, function() {
+            $(this).remove();
+            updateKeywordCount();
+        });
+    });
+    
+    // Update keyword count
+    function updateKeywordCount() {
+        const count = $tagContainer.find('.keyword-badge').length;
+        // You can add a counter display here if needed
+    }
+    
+    // ASIN validation
+    $('#asin').on('input', function() {
+        const asin = $(this).val().trim();
+        const asinPattern = /^[A-Z0-9]{10}$/;
+        const inputGroup = $(this).closest('.input-group');
+        
+        if (asin && !asinPattern.test(asin)) {
+            inputGroup.addClass('is-invalid');
+        } else {
+            inputGroup.removeClass('is-invalid');
+        }
+    });
+    
+    // URL validation
+    $('#link').on('input', function() {
+        const url = $(this).val().trim();
+        const inputGroup = $(this).closest('.input-group');
+        
+        if (url && !url.includes('amazon')) {
+            inputGroup.addClass('is-invalid');
+        } else {
+            inputGroup.removeClass('is-invalid');
+        }
+    });
+    
+    // Collapse toggle icons
+    $('[data-toggle="collapse"]').on('click', function() {
+        const icon = $(this).find('.fa-chevron-down, .fa-chevron-up');
+        if ($(this).hasClass('collapsed')) {
+            icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
+        } else {
+            icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
+        }
+    });
+    
+    // Form submission with loading state
+    $('form').on('submit', function() {
+        const submitBtn = $(this).find('button[type="submit"]');
+        const originalText = submitBtn.html();
+        
+        submitBtn.prop('disabled', true)
+                 .html('<i class="fas fa-spinner fa-spin mr-2"></i>Updating Campaign...');
+        
+        // Re-enable after 5 seconds as fallback
+        setTimeout(function() {
+            submitBtn.prop('disabled', false).html(originalText);
+        }, 5000);
+    });
+    
+    // Initialize keyword count
+    updateKeywordCount();
+});
+</script>
+
 @endsection
