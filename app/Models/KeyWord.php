@@ -15,6 +15,6 @@ class KeyWord extends Model
 
         public function contextualcampaigns()
     {
-        return $this->belongsTo(Campaign::class, 'contextual_id');
+        return $this->belongsTo(ContextualCampaign::class, 'contextual_id');
     }
 }

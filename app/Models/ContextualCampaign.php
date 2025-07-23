@@ -12,4 +12,10 @@ class ContextualCampaign extends Model
     {
         return $this->hasMany(KeyWord::class, 'contextual_id');
     }
+
+        public function user()
+    {
+        return $this->belongsTo(User::class,'user_id');
+    }
+
 }

@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('contextual_campaigns', function (Blueprint $table) {
             $table->id();
             $table->string('name')->nullable();
+             $table->unsignedBigInteger('user_id')->nullable();
              $table->string('asin')->nullable();
              $table->string('market_place')->nullable();
              $table->longText('mass')->nullable();
@@ -21,6 +22,9 @@ return new class extends Migration
              $table->longText('head_tracking')->nullable();
              $table->longText('body_tracking')->nullable();
             $table->timestamps();
+            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+
+
         });
     }
 

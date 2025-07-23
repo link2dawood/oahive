@@ -17,11 +17,7 @@ class User extends Authenticatable
      *
      * @var list<string>
      */
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
+ protected $guarded = [];
 
     /**
      * The attributes that should be hidden for serialization.
@@ -45,4 +41,17 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+        public function  campaigns()
+    {
+        return $this->hasMany(Campaign::class, 'user_id');
+    }
+
+        public function contextualcampaigns()
+    {
+        return $this->hasMany(ContextualCampaign::class, 'user_id');
+    }
+
+
+
 }

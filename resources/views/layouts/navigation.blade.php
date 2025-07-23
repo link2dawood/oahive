@@ -1,5 +1,9 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
-    <a class="navbar-brand font-weight-bold" href="#">Admin Panel</a>
+  @if(auth()->user()->role == 'admin')
+    <a class="navbar-brand font-weight-bold" href="{{url('/dashboard')}}">Admin Panel</a>
+    @else
+    <a class="navbar-brand font-weight-bold" href="{{url('/dashboard')}}">User Panel</a>
+    @endif
     <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
     </button>
@@ -8,9 +12,12 @@
             <li class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
             </li>
-            <li class="nav-item {{ request()->routeIs('profile.edit') ? 'active' : '' }}">
-                <a class="nav-link" href="{{ route('profile.edit') }}">Profile</a>
+            @if(auth()->user()->role == 'admin')
+            <li class="nav-item {{ request()->routeIs('admin.users') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('admin.users') }}">Users</a>
             </li>
+            @endif
+
         </ul>
         <ul class="navbar-nav ml-auto">
             <li class="nav-item dropdown">
