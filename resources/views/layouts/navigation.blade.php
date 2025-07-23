@@ -1,21 +1,32 @@
-<nav class="navbar navbar-expand-lg navbar-light bg-light flex-column align-items-start" style="min-height: 100vh; width: 220px; position: fixed;">
-    <a class="navbar-brand mb-4" href="#">Admin</a>
-    <ul class="nav flex-column w-100">
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" href="{{ route('profile.edit') }}">Profile</a>
-        </li>
-        <li class="nav-item">
-            <form method="POST" action="{{ route('logout') }}" class="d-inline">
-                @csrf
-                <button class="btn btn-link nav-link p-0" type="submit">Log Out</button>
-            </form>
-        </li>
-    </ul>
-    <div class="mt-auto p-3 w-100 border-top">
-        <div class="font-weight-bold">{{ Auth::user()->name }}</div>
-        <div class="text-muted small">{{ Auth::user()->email }}</div>
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+    <a class="navbar-brand font-weight-bold" href="#">Admin Panel</a>
+    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNavDropdown">
+        <ul class="navbar-nav mr-auto">
+            <li class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('dashboard') }}">Dashboard</a>
+            </li>
+            <li class="nav-item {{ request()->routeIs('profile.edit') ? 'active' : '' }}">
+                <a class="nav-link" href="{{ route('profile.edit') }}">Profile</a>
+            </li>
+        </ul>
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                    {{ Auth::user()->name }}
+                </a>
+                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userDropdown">
+                    <span class="dropdown-item-text font-weight-bold">{{ Auth::user()->name }}</span>
+                    <span class="dropdown-item-text text-muted small">{{ Auth::user()->email }}</span>
+                    <div class="dropdown-divider"></div>
+                    <form method="POST" action="{{ route('logout') }}" class="px-3">
+                        @csrf
+                        <button class="btn btn-outline-danger btn-block btn-sm" type="submit">Log Out</button>
+                    </form>
+                </div>
+            </li>
+        </ul>
     </div>
 </nav>

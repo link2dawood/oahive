@@ -16,7 +16,7 @@
 </head>
 <body>
     @include('layouts.navigation')
-    <main style="margin-left: 220px; min-height: 100vh; background: #f8fafc; padding: 2rem 1rem;">
+    <main style="min-height: 100vh; background: #f8fafc; padding: 2rem 1rem;">
         @yield('content')
     </main>
 </body>
