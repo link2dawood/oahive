@@ -13,11 +13,39 @@
                         </h3>
                         <small class="text-muted mt-1">Set up your contextual advertising campaign</small>
                     </div>
-                    
+
                     <div class="card-body px-4 pb-4">
                         <form method="POST" action="{{ route('contextual.campaign.store') }}">
                             @csrf
-                            
+
+
+                            @if(auth()->user()->role === 'admin')
+                                                        <div class="form-group mb-4">
+                                <label class="form-label font-weight-medium text-dark">Users</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-light border-right-0">
+                                            <i class="fas fa-users text-muted"></i>
+                                        </span>
+                                    </div>
+                                    <select name="user_id"
+                                            class="form-control form-control-lg border-left-0"
+                                            required>
+                                        <option value="">Select User</option>
+                                        @foreach($users as $user)
+                                            <option value="{{ $user->id }}">{{ $user->name }}</option>
+                                        @endforeach
+
+
+                                    </select>
+                                </div>
+                            </div>
+
+                            @else
+                            <input type="hidden" name="user_id" value="{{ auth()->user()->id }} ">
+
+                            @endif
+
                             <!-- Campaign Name -->
                             <div class="form-group mb-4">
                                 <label for="name" class="form-label font-weight-medium text-dark">Campaign Name</label>
@@ -27,11 +55,11 @@
                                             <i class="fas fa-tag text-muted"></i>
                                         </span>
                                     </div>
-                                    <input type="text" 
-                                           class="form-control form-control-lg border-left-0" 
-                                           id="name" 
-                                           name="name" 
-                                           placeholder="Enter campaign name" 
+                                    <input type="text"
+                                           class="form-control form-control-lg border-left-0"
+                                           id="name"
+                                           name="name"
+                                           placeholder="Enter campaign name"
                                            required>
                                 </div>
                             </div>
@@ -45,11 +73,11 @@
                                             <i class="fas fa-barcode text-muted"></i>
                                         </span>
                                     </div>
-                                    <input type="text" 
-                                           class="form-control form-control-lg border-left-0" 
-                                           id="asin" 
-                                           name="asin" 
-                                           placeholder="Enter product ASIN" 
+                                    <input type="text"
+                                           class="form-control form-control-lg border-left-0"
+                                           id="asin"
+                                           name="asin"
+                                           placeholder="Enter product ASIN"
                                            required>
                                 </div>
                                 <small class="form-text text-muted mt-2">
@@ -67,9 +95,9 @@
                                             <i class="fas fa-tags text-muted"></i>
                                         </span>
                                     </div>
-                                    <input type="text" 
-                                           class="form-control form-control-lg border-left-0" 
-                                           id="keywordInput" 
+                                    <input type="text"
+                                           class="form-control form-control-lg border-left-0"
+                                           id="keywordInput"
                                            placeholder="Type keyword and press Enter or comma to add"
                                            autocomplete="off">
                                 </div>
@@ -77,10 +105,10 @@
                                     <i class="fas fa-keyboard mr-1"></i>
                                     Press Enter or comma to add keywords. Click × to remove them.
                                 </small>
-                                
+
                                 <!-- Keywords Display -->
                                 <div id="keywordTags" class="mt-3"></div>
-                                
+
                                 <!-- Hidden input to store keywords for form submission -->
                                 <input type="hidden" id="keywordsHidden" name="keywords" required>
                             </div>
@@ -94,11 +122,11 @@
                                             <i class="fas fa-link text-muted"></i>
                                         </span>
                                     </div>
-                                    <input type="url" 
-                                           class="form-control form-control-lg border-left-0" 
-                                           id="link" 
-                                           name="link" 
-                                           placeholder="https://amazon.com/your-product-link" 
+                                    <input type="url"
+                                           class="form-control form-control-lg border-left-0"
+                                           id="link"
+                                           name="link"
+                                           placeholder="https://amazon.com/your-product-link"
                                            required>
                                 </div>
                                 <small class="form-text text-muted mt-2">
@@ -110,9 +138,9 @@
                             <!-- Campaign Settings (Optional Advanced Section) -->
                             <div class="card bg-light border-0 mb-4">
                                 <div class="card-header bg-transparent border-0 py-2">
-                                    <button type="button" 
-                                            class="btn btn-link text-decoration-none p-0 text-dark font-weight-medium" 
-                                            data-toggle="collapse" 
+                                    <button type="button"
+                                            class="btn btn-link text-decoration-none p-0 text-dark font-weight-medium"
+                                            data-toggle="collapse"
                                             data-target="#advancedSettings"
                                             aria-expanded="false">
                                         <i class="fas fa-cog mr-2"></i>
@@ -151,14 +179,14 @@
                             <div class="form-group mb-0 pt-3 border-top">
                                 <div class="row">
                                     <div class="col-sm-6">
-                                        <a href="{{ route('dashboard') }}" 
+                                        <a href="{{ route('dashboard') }}"
                                            class="btn btn-outline-secondary btn-lg btn-block">
                                             <i class="fas fa-times mr-2"></i>
                                             Cancel
                                         </a>
                                     </div>
                                     <div class="col-sm-6">
-                                        <button type="submit" 
+                                        <button type="submit"
                                                 class="btn btn-success btn-lg btn-block">
                                             <i class="fas fa-plus-circle mr-2"></i>
                                             Create Campaign
@@ -179,44 +207,44 @@
     .bg-light {
         background-color: #f8f9fa !important;
     }
-    
+
     .form-label {
         color: #495057;
         font-weight: 500;
         margin-bottom: 8px;
         font-size: 0.95rem;
     }
-    
+
     .form-control:focus {
         border-color: #80bdff;
         box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
     }
-    
+
     .input-group-text {
         color: #6c757d;
         background-color: #f8f9fa;
         border-color: #ced4da;
     }
-    
+
     .card {
         border-radius: 12px;
     }
-    
+
     .card-header {
         border-radius: 12px 12px 0 0 !important;
     }
-    
+
     .btn-success {
         background-color: #28a745;
         border-color: #28a745;
         font-weight: 500;
     }
-    
+
     .btn-success:hover {
         background-color: #218838;
         border-color: #1e7e34;
     }
-    
+
     .keyword-badge {
         display: inline-block;
         background-color: #007bff;
@@ -228,7 +256,7 @@
         border: none;
         animation: fadeIn 0.3s ease-in;
     }
-    
+
     .keyword-badge .btn-close {
         background: none;
         border: none;
@@ -241,45 +269,45 @@
         opacity: 0.8;
         font-weight: bold;
     }
-    
+
     .keyword-badge .btn-close:hover {
         opacity: 1;
         transform: scale(1.1);
     }
-    
+
     .btn-link:focus {
         box-shadow: none;
     }
-    
+
     .collapse-icon {
         transition: transform 0.3s ease;
     }
-    
+
     .collapsed .collapse-icon {
         transform: rotate(-90deg);
     }
-    
+
     .alert-info {
         background-color: #d1ecf1;
         border-color: #bee5eb;
         color: #0c5460;
     }
-    
+
     .form-text {
         font-size: 0.875rem;
     }
-    
+
     @keyframes fadeIn {
-        from { 
-            opacity: 0; 
-            transform: translateY(-10px); 
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
         }
-        to { 
-            opacity: 1; 
-            transform: translateY(0); 
+        to {
+            opacity: 1;
+            transform: translateY(0);
         }
     }
-    
+
     .fade-in {
         animation: fadeIn 0.3s ease-in;
     }
@@ -292,7 +320,7 @@
 <script>
 $(document).ready(function() {
     let keywords = [];
-    
+
     // Keyword input functionality
     $('#keywordInput').on('keydown', function(e) {
         if (e.key === 'Enter') {
@@ -305,7 +333,7 @@ $(document).ready(function() {
             return false; // Stop event propagation
         }
     });
-    
+
     // Handle comma input
     $('#keywordInput').on('keyup', function(e) {
         if (e.key === ',') {
@@ -317,7 +345,7 @@ $(document).ready(function() {
             }
         }
     });
-    
+
     // Add keyword function
     function addKeyword(keyword) {
         // Check if keyword already exists
@@ -325,10 +353,10 @@ $(document).ready(function() {
             showKeywordError('Keyword already exists');
             return;
         }
-        
+
         // Add to keywords array
         keywords.push(keyword.toLowerCase());
-        
+
         // Create keyword badge
         const keywordBadge = $(`
             <span class="keyword-badge mr-1 mb-2 d-inline-flex align-items-center">
@@ -336,10 +364,10 @@ $(document).ready(function() {
                 <button type="button" class="btn-close ml-2" data-keyword="${keyword.toLowerCase()}" aria-label="Remove">×</button>
             </span>
         `);
-        
+
         $('#keywordTags').append(keywordBadge);
         updateHiddenInput();
-        
+
         // Add remove functionality
         keywordBadge.find('.btn-close').on('click', function() {
             const keywordToRemove = $(this).data('keyword');
@@ -350,12 +378,12 @@ $(document).ready(function() {
             });
         });
     }
-    
+
     // Update hidden input with comma-separated keywords
     function updateHiddenInput() {
         const keywordString = keywords.join(',');
         $('#keywordsHidden').val(keywordString);
-        
+
         // Update form validation
         if (keywords.length > 0) {
             $('#keywordsHidden')[0].setCustomValidity('');
@@ -363,30 +391,30 @@ $(document).ready(function() {
             $('#keywordsHidden')[0].setCustomValidity('Please add at least one keyword');
         }
     }
-    
+
     // Show keyword error
     function showKeywordError(message) {
         const input = $('#keywordInput');
         input.addClass('is-invalid');
-        
+
         if (!input.next('.invalid-feedback').length) {
             input.after(`<div class="invalid-feedback">${message}</div>`);
         } else {
             input.next('.invalid-feedback').text(message);
         }
-        
+
         setTimeout(() => {
             input.removeClass('is-invalid');
             input.next('.invalid-feedback').remove();
         }, 2000);
     }
-    
+
     // ASIN validation
     $('#asin').on('input', function() {
         const asin = $(this).val().trim();
         const asinPattern = /^[A-Z0-9]{10}$/;
         const inputGroup = $(this).closest('.input-group');
-        
+
         if (asin && !asinPattern.test(asin)) {
             inputGroup.addClass('is-invalid');
             if (!inputGroup.next('.invalid-feedback').length) {
@@ -397,12 +425,12 @@ $(document).ready(function() {
             inputGroup.next('.invalid-feedback').remove();
         }
     });
-    
+
     // URL validation
     $('#link').on('input', function() {
         const url = $(this).val().trim();
         const inputGroup = $(this).closest('.input-group');
-        
+
         if (url && !url.includes('amazon')) {
             inputGroup.addClass('is-invalid');
             if (!inputGroup.next('.invalid-feedback').length) {
@@ -413,7 +441,7 @@ $(document).ready(function() {
             inputGroup.next('.invalid-feedback').remove();
         }
     });
-    
+
     // Form submission validation and loading state
     $('form').on('submit', function(e) {
         // Check if at least one keyword is added
@@ -423,19 +451,19 @@ $(document).ready(function() {
             $('#keywordInput').focus();
             return false;
         }
-        
+
         const submitBtn = $(this).find('button[type="submit"]');
         const originalText = submitBtn.html();
-        
+
         submitBtn.prop('disabled', true)
                  .html('<i class="fas fa-spinner fa-spin mr-2"></i>Creating Campaign...');
-        
+
         // Re-enable after 5 seconds as fallback
         setTimeout(function() {
             submitBtn.prop('disabled', false).html(originalText);
         }, 5000);
     });
-    
+
     // Advanced settings toggle icon
     $('[data-toggle="collapse"]').on('click', function() {
         const icon = $(this).find('.fa-chevron-down, .fa-chevron-up');
@@ -445,16 +473,16 @@ $(document).ready(function() {
             icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
         }
     });
-    
+
     // Auto-focus on first input
     $('#name').focus();
-    
+
     // Character counter for campaign name
     $('#name').on('input', function() {
         const maxLength = 50;
         const currentLength = $(this).val().length;
         const inputGroup = $(this).closest('.input-group');
-        
+
         if (currentLength > maxLength * 0.8) {
             const remaining = maxLength - currentLength;
             if (!inputGroup.next('.char-counter').length) {
@@ -462,7 +490,7 @@ $(document).ready(function() {
             } else {
                 inputGroup.next('.char-counter').text(`${remaining} characters remaining`);
             }
-            
+
             if (remaining < 0) {
                 inputGroup.next('.char-counter').removeClass('text-muted').addClass('text-danger');
             } else {
@@ -472,7 +500,7 @@ $(document).ready(function() {
             inputGroup.next('.char-counter').remove();
         }
     });
-    
+
     // Initialize hidden input validation
     updateHiddenInput();
 });

@@ -16,87 +16,19 @@ class CampaignController extends Controller
      */
    public function dashboard()
     {
-        $campaigns = Campaign::with('keywords')->get();
-        $contextualCampaigns = ContextualCampaign::with('keywords')->get();
+        if(auth()->user()->role == 'admin') {
+        $campaigns = Campaign::with('keywords','user')->get();
+        $contextualCampaigns = ContextualCampaign::with('keywords','user')->get();
+
+        }else{
+        $campaigns = Campaign::with('keywords','user')->where('user_id',auth()->user()->id)->get();
+        $contextualCampaigns = ContextualCampaign::with('keywords','user')->where('user_id',auth()->user()->id)->get();
+
+        }
+
 
         return view('dashboard', compact('campaigns','contextualCampaigns'));
     }
-
-
-    public function list()
-    {
-        $users = User::where('role', 'user')->get(); // Assuming you have a role field to filter admins
-        return view('users.list', compact('users'));
-    }
-
-    public function usercreate()
-    {
-        return view('users.create');
-    }
-    public function userstore(Request $request)
-    {
- $validated = $request->validate([
-        'name' => 'required|string|max:255',
-        'email' => 'required|email|unique:users,email',
-        'mobile' => 'required|string|max:20|unique:users,mobile',
-        'password' => 'required|string|min:6',
-    ]);
-
-    // Create user
-    $user = new User();
-    $user->name = $validated['name'];
-    $user->email = $validated['email'];
-    $user->mobile = $validated['mobile'];
-    $user->password = Hash::make($validated['password']); // Always hash passwords
-    $user->save();
-
-    return redirect(url('/users'))->with('success', 'User created successfully!');
-
-    }
-
-    public function useredit($id)
-    {
-        $user = User::findOrFail($id);
-        return view('users.edit', compact('user'));
-    }
-
-    public function userupdate(Request $request, $id)
-    {
-        $user = User::findOrFail($id);
-
-        // Validate the request
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'mobile' => 'required|string|max:20|unique:users,mobile,' . $user->id,
-            'password' => 'nullable|string|min:6',
-        ]);
-
-        // Update user fields
-        $user->name = $validated['name'];
-        $user->email = $validated['email'];
-        $user->mobile = $validated['mobile'];
-        if (!empty($validated['password'])) {
-            $user->password = Hash::make($validated['password']);
-        }
-        $user->save();
-
-        return redirect(url('/users'))->with('success', 'User updated successfully!');
-    }
-
-public function userdelete($id)
-{
-    $user = User::findOrFail($id);
-
-    // Delete related campaigns
-    $user->campaigns()->delete();
-    $user->contextualcampaigns()->delete();
-
-    // Now delete the user
-    $user->delete();
-
-    return redirect(url('/users'))->with('success', 'User and related campaigns deleted successfully!');
-}
 
 
 
@@ -105,7 +37,8 @@ public function userdelete($id)
 
     public function index()
     {
-        return view('campaign.create');
+        $users = User::where('role', 'user')->get();
+        return view('campaign.create', compact('users'));
     }
 
         public function store(Request $request)
@@ -116,6 +49,7 @@ public function userdelete($id)
     $campaign->asin = $request->asin;
     $campaign->market_place = $request->market_place;
     $campaign->mass = $request->mass;
+    $campaign->user_id = $request->user_id;
     $campaign->save();
 
     // Step 2: Save keywords + weights
@@ -162,8 +96,8 @@ public function userdelete($id)
         public function edit(Request $request,$id)
     {
         $campaign = Campaign::with('keywords')->findOrFail($id);
-
-        return view('campaign.edit', compact('campaign'));
+         $users = User::where('role', 'user')->get();
+        return view('campaign.edit', compact('campaign','users'));
     }
 
     public function update(Request $request, $id)
@@ -175,6 +109,7 @@ public function userdelete($id)
     $campaign->asin = $request->asin;
     $campaign->market_place = $request->market_place;
     $campaign->mass = $request->mass;
+    $campaign->user_id = $request->user_id;
     $campaign->save();
 
     // Delete old keywords

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CampaignController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\ContextualCampaignController;
 
 use Illuminate\Support\Facades\Route;
@@ -37,12 +38,13 @@ Route::get('/', function () {
     // Add these routes to your existing contextual campaign routes
 Route::get('/contextual/campaign/view/{id}', [ContextualCampaignController::class, 'viewOnAmazon'])->name('contextual.campaign.view');
 Route::get('/contextual/campaign/link/{id}', [ContextualCampaignController::class, 'generateContextualLink'])->name('contextual.campaign.link');
-Route::get('/users', [CampaignController::class, 'list'])->name('admin.users');
-Route::get('/user/create', [CampaignController::class, 'usercreate'])->name('admin.user.create');
-Route::post('/user/store', [CampaignController::class, 'userstore'])->name('admin.user.store');
-Route::get('/user/edit/{id}', [CampaignController::class, 'useredit'])->name('admin.user.edit');
-Route::post('/user/edit/{id}', [CampaignController::class, 'userupdate'])->name('admin.user.update');
-Route::get('/user/delete/{id}', [CampaignController::class, 'userdelete'])->name('admin.user.delete');
+
+Route::get('/users', [UserController::class, 'list'])->name('admin.users');
+Route::get('/user/create', [UserController::class, 'usercreate'])->name('admin.user.create');
+Route::post('/user/store', [UserController::class, 'userstore'])->name('admin.user.store');
+Route::get('/user/edit/{id}', [UserController::class, 'useredit'])->name('admin.user.edit');
+Route::post('/user/edit/{id}', [UserController::class, 'userupdate'])->name('admin.user.update');
+Route::get('/user/delete/{id}', [UserController::class, 'userdelete'])->name('admin.user.delete');
 
 
 

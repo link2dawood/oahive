@@ -23,7 +23,7 @@
         </div>
       </div>
     </div>
-    
+
     {{-- Google Redirect Campaigns Section --}}
     <div class="row mb-5">
       <div class="col-12">
@@ -41,7 +41,7 @@
               </a>
             </div>
           </div>
-          
+
           <div class="card-body p-0">
             <!-- Sorting Controls -->
             <div class="px-4 py-3 bg-light border-bottom">
@@ -62,7 +62,7 @@
                 </div>
               </div>
             </div>
-            
+
             <!-- Google Campaigns Table -->
             <div class="table-responsive">
               <table class="table table-hover mb-0" id="googleCampaignsTable">
@@ -71,6 +71,11 @@
                     <th class="border-0 sortable" data-column="name">
                       <i class="fas fa-tag text-muted mr-2"></i>
                       Campaign Name
+                      <i class="fas fa-sort text-muted ml-1"></i>
+                    </th>
+                    <th class="border-0 sortable" data-column="user">
+                      <i class="fas fa-user text-muted mr-2"></i>
+                       User
                       <i class="fas fa-sort text-muted ml-1"></i>
                     </th>
                     <th class="border-0 sortable" data-column="asin">
@@ -102,6 +107,9 @@
                         </div>
                       </div>
                     </td>
+                     <td class="align-middle">
+                     {{ $campaign->user->name }}
+                    </td>
                     <td class="align-middle">
                       <code class="bg-light px-2 py-1 rounded">{{ $campaign->asin }}</code>
                     </td>
@@ -115,22 +123,22 @@
                       </div>
                     </td>
                     <td class="align-middle text-center">
-                      <button data-link="{{ $campaign->link }}" 
-                        class="btn btn-outline-secondary btn-sm btn-copy" 
+                      <button data-link="{{ $campaign->link }}"
+                        class="btn btn-outline-secondary btn-sm btn-copy"
                         title="Copy Campaign Link">
                         <i class="fas fa-link mr-1"></i>
                         Copy Link
                       </button>
                     </td>
                     <td class="align-middle text-center">
-                      <a href="{{ route('campaign.edit', $campaign->id ?? 0) }}" 
-                        class="btn btn-outline-warning btn-sm" 
+                      <a href="{{ route('campaign.edit', $campaign->id ?? 0) }}"
+                        class="btn btn-outline-warning btn-sm"
                         title="Edit Campaign">
                         <i class="fas fa-edit"></i>
                       </a>
                     </td>
                     <td class="align-middle text-center">
-                      <button class="btn btn-outline-danger btn-sm delete-btn" 
+                      <button class="btn btn-outline-danger btn-sm delete-btn"
                       data-id="{{ $campaign->id ?? 0 }}"
                       data-name="{{ $campaign->name ?? 'Campaign' }}"
                       data-type="google"
@@ -161,7 +169,7 @@
       </div>
     </div>
   </div>
-  
+
   {{-- Contextual Link Campaigns Section --}}
   <div class="row">
     <div class="col-12">
@@ -179,7 +187,7 @@
             </a>
           </div>
         </div>
-        
+
         <div class="card-body p-0">
           <!-- Sorting Controls -->
           <div class="px-4 py-3 bg-light border-bottom">
@@ -200,7 +208,7 @@
               </div>
             </div>
           </div>
-          
+
           <!-- Contextual Campaigns Table -->
           <div class="table-responsive">
             <table class="table table-hover mb-0" id="contextualCampaignsTable">
@@ -209,6 +217,11 @@
                   <th class="border-0 sortable" data-column="name">
                     <i class="fas fa-tag text-muted mr-2"></i>
                     Campaign Name
+                    <i class="fas fa-sort text-muted ml-1"></i>
+                  </th>
+                    <th class="border-0 sortable" data-column="user">
+                    <i class="fas fa-user text-muted mr-2"></i>
+                    User
                     <i class="fas fa-sort text-muted ml-1"></i>
                   </th>
                   <th class="border-0 sortable" data-column="asin">
@@ -240,6 +253,9 @@
                       </div>
                     </div>
                   </td>
+                  <td>
+                    {{ $campaign_new->user->name ?? 'N/A' }}
+                  </td>
                   <td class="align-middle">
                     <code class="bg-light px-2 py-1 rounded">{{ $campaign_new->asin }}</code>
                   </td>
@@ -253,8 +269,8 @@
                     </div>
                   </td>
                   <td class="align-middle text-center">
-                    <button data-link="{{ $campaign_new->link }}" 
-                      class="btn btn-outline-secondary btn-sm btn-copy" 
+                    <button data-link="{{ $campaign_new->link }}"
+                      class="btn btn-outline-secondary btn-sm btn-copy"
                       title="Copy Campaign Link">
                       <i class="fas fa-link mr-1"></i>
                       Copy Link
@@ -262,8 +278,8 @@
                   </td>
                   <!-- Add this button next to your existing Copy Link button -->
                   <td class="align-middle text-center">
-                    <a href="{{ route('contextual.campaign.view', $campaign_new->id) }}" 
-                      class="btn btn-outline-primary btn-sm" 
+                    <a href="{{ route('contextual.campaign.view', $campaign_new->id) }}"
+                      class="btn btn-outline-primary btn-sm"
                       title="View on Amazon"
                       target="_blank">
                       <i class="fas fa-external-link-alt mr-1"></i>
@@ -271,14 +287,14 @@
                     </a>
                   </td>
                   <td class="align-middle text-center">
-                    <a href="{{ route('contextual.campaign.edit', $campaign_new->id ?? 0) }}" 
-                      class="btn btn-outline-warning btn-sm" 
+                    <a href="{{ route('contextual.campaign.edit', $campaign_new->id ?? 0) }}"
+                      class="btn btn-outline-warning btn-sm"
                       title="Edit Campaign">
                       <i class="fas fa-edit"></i>
                     </a>
                   </td>
                   <td class="align-middle text-center">
-                    <button class="btn btn-outline-danger btn-sm delete-btn" 
+                    <button class="btn btn-outline-danger btn-sm delete-btn"
                     data-id="{{ $campaign_new->id ?? 0 }}"
                     data-name="{{ $campaign_new->name ?? 'Campaign' }}"
                     data-type="contextual"
@@ -385,22 +401,22 @@
   .bg-light {
     background-color: #f8f9fa !important;
   }
-  
+
   .card {
     border-radius: 12px;
     transition: box-shadow 0.15s ease-in-out;
   }
-  
+
   .card:hover {
     box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
   }
-  
+
   .campaign-avatar {
     font-weight: 600;
     font-size: 0.9rem;
     text-transform: uppercase;
   }
-  
+
   .table th {
     font-weight: 600;
     color: #495057;
@@ -408,53 +424,53 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
-  
+
   .sortable {
     cursor: pointer;
     user-select: none;
   }
-  
+
   .sortable:hover {
     background-color: #e9ecef;
   }
-  
+
   .keywords-container {
     max-width: 300px;
   }
-  
+
   .badge {
     font-size: 0.75rem;
   }
-  
+
   .btn-copy {
     min-width: 100px;
   }
-  
+
   .btn-copy.copied {
     background-color: #28a745;
     border-color: #28a745;
     color: white;
   }
-  
+
   .table-hover tbody tr:hover {
     background-color: rgba(0,123,255,0.1);
   }
-  
+
   .modal-content {
     border-radius: 12px;
     border: none;
     box-shadow: 0 10px 30px rgba(0,0,0,0.1);
   }
-  
+
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(-10px); }
     to { opacity: 1; transform: translateY(0); }
   }
-  
+
   .fade-in {
     animation: fadeIn 0.3s ease-in;
   }
-  
+
   code {
     font-size: 0.85rem;
   }
@@ -471,7 +487,7 @@
       const button = $(this);
       const link = button.data('link');
       const originalText = button.html();
-      
+
       if (navigator.clipboard) {
         navigator.clipboard.writeText(link).then(() => {
           showCopySuccess(button, originalText);
@@ -482,17 +498,17 @@
         fallbackCopy(link, button, originalText);
       }
     });
-    
+
     function showCopySuccess(button, originalText) {
       button.removeClass('btn-outline-secondary').addClass('btn-success copied');
       button.html('<i class="fas fa-check mr-1"></i>Copied!');
-      
+
       setTimeout(() => {
         button.removeClass('btn-success copied').addClass('btn-outline-secondary');
         button.html(originalText);
       }, 2000);
     }
-    
+
     function fallbackCopy(text, button, originalText) {
       const tempInput = document.createElement('input');
       tempInput.value = text;
@@ -502,51 +518,51 @@
       document.body.removeChild(tempInput);
       showCopySuccess(button, originalText);
     }
-    
+
     // Delete confirmation
     $('.delete-btn').on('click', function() {
       const id = $(this).data('id');
       const name = $(this).data('name');
       const type = $(this).data('type');
-      
+
       $('#campaignName').text(name);
-      
+
       let deleteUrl;
       if (type === 'google') {
         deleteUrl = `{{ url('/campaign/delete/') }}/${id}`;
       } else {
         deleteUrl = `{{ url('/contextual/campaign/delete/') }}/${id}`;
       }
-      
+
       $('#deleteLink').attr('href', deleteUrl);
       $('#deleteModal').modal('show');
     });
-    
+
     // Table sorting
     $('.sortable').on('click', function() {
       const table = $(this).closest('table');
       const column = $(this).data('column');
       const currentSort = $(this).data('current-sort') || 'none';
       const newSort = currentSort === 'asc' ? 'desc' : 'asc';
-      
+
       // Update sort indicator
       table.find('.sortable i.fa-sort, i.fa-sort-up, i.fa-sort-down')
       .removeClass('fa-sort-up fa-sort-down')
       .addClass('fa-sort');
-      
+
       const icon = $(this).find('i:last');
       icon.removeClass('fa-sort')
       .addClass(newSort === 'asc' ? 'fa-sort-up' : 'fa-sort-down');
-      
+
       $(this).data('current-sort', newSort);
-      
+
       // Sort table rows
       const tbody = table.find('tbody');
       const rows = tbody.find('tr').toArray();
-      
+
       rows.sort((a, b) => {
         let aVal, bVal;
-        
+
         if (column === 'name') {
           aVal = $(a).find('h6').text().toLowerCase();
           bVal = $(b).find('h6').text().toLowerCase();
@@ -554,33 +570,33 @@
           aVal = $(a).find('code').text().toLowerCase();
           bVal = $(b).find('code').text().toLowerCase();
         }
-        
+
         if (newSort === 'asc') {
           return aVal.localeCompare(bVal);
         } else {
           return bVal.localeCompare(aVal);
         }
       });
-      
+
       tbody.empty().append(rows);
     });
-    
+
     // Sort buttons
     $('.sort-btn').on('click', function() {
       const sort = $(this).data('sort');
       const tableType = $(this).data('table');
       const table = tableType === 'google' ? '#googleCampaignsTable' : '#contextualCampaignsTable';
-      
+
       // Update active button
       $(this).siblings().removeClass('active');
       $(this).addClass('active');
-      
+
       // Trigger sort on name column
       const nameColumn = $(table).find('.sortable[data-column="name"]');
       nameColumn.data('current-sort', sort === 'asc' ? 'desc' : 'asc');
       nameColumn.trigger('click');
     });
-    
+
     // Toast notification for actions
     function showToast(message, type = 'success') {
       const toast = $(`
@@ -595,10 +611,10 @@
                 <div class="toast-body">${message}</div>
             </div>
         `);
-      
+
       $('body').append(toast);
       toast.toast({delay: 3000}).toast('show');
-      
+
       toast.on('hidden.bs.toast', function() {
         $(this).remove();
       });

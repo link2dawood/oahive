@@ -12,19 +12,48 @@
                             Create New Campaign
                         </h3>
                     </div>
-                    
+
                     <div class="card-body px-4 pb-4">
                         <form action="{{ route('campaign.store') }}" method="POST" enctype="multipart/form-data">
                             @csrf
-                            
+
+                            @if(auth()->user()->role === 'admin')
+                                                        <div class="form-group mb-4">
+                                <label class="form-label font-weight-medium text-dark">Users</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-light border-right-0">
+                                            <i class="fas fa-users text-muted"></i>
+                                        </span>
+                                    </div>
+                                    <select name="user_id"
+                                            class="form-control form-control-lg border-left-0"
+                                            required>
+                                        <option value="">Select User</option>
+                                        @foreach($users as $user)
+                                            <option value="{{ $user->id }}">{{ $user->name }}</option>
+                                        @endforeach
+
+
+                                    </select>
+                                </div>
+                            </div>
+
+                            @else
+                            <input type="hidden" name="user_id" value="{{ auth()->user()->id }} ">
+
+                            @endif
+                                <!-- User Selection for Admins -->
+
+
                             <!-- Campaign Name -->
                             <div class="form-group mb-4">
                                 <label for="campaignName" class="form-label font-weight-medium text-dark">Campaign Name</label>
-                                <input type="text" 
-                                       class="form-control form-control-lg" 
-                                       name="name" 
-                                       id="campaignName" 
-                                       placeholder="Enter campaign name" 
+                                <input type="text"
+                                       class="form-control form-control-lg"
+                                       name="name"
+                                       id="campaignName"
+                                       placeholder="Enter campaign name"
                                        required>
                             </div>
 
@@ -37,10 +66,10 @@
                                             <i class="fas fa-barcode text-muted"></i>
                                         </span>
                                     </div>
-                                    <input type="text" 
-                                           name="asin" 
-                                           class="form-control form-control-lg border-left-0" 
-                                           placeholder="Enter ASIN" 
+                                    <input type="text"
+                                           name="asin"
+                                           class="form-control form-control-lg border-left-0"
+                                           placeholder="Enter ASIN"
                                            required>
                                 </div>
                             </div>
@@ -54,8 +83,8 @@
                                             <i class="fas fa-globe text-muted"></i>
                                         </span>
                                     </div>
-                                    <select name="market_place" 
-                                            class="form-control form-control-lg border-left-0" 
+                                    <select name="market_place"
+                                            class="form-control form-control-lg border-left-0"
                                             required>
                                         <option value="">Select Marketplace</option>
                                         <option value="com">🇺🇸 United States</option>
@@ -76,7 +105,7 @@
                             <!-- Mass (Optional) -->
                             <div class="form-group mb-4">
                                 <label class="form-label font-weight-medium text-dark">
-                                    Mass 
+                                    Mass
                                     <small class="text-muted">(optional)</small>
                                 </label>
                                 <div class="input-group">
@@ -85,9 +114,9 @@
                                             <i class="fas fa-weight text-muted"></i>
                                         </span>
                                     </div>
-                                    <input type="text" 
-                                           name="mass" 
-                                           class="form-control form-control-lg border-left-0" 
+                                    <input type="text"
+                                           name="mass"
+                                           class="form-control form-control-lg border-left-0"
                                            placeholder="Enter mass">
                                 </div>
                             </div>
@@ -95,20 +124,20 @@
                             <!-- Import Keywords -->
                             <div class="form-group mb-4">
                                 <label class="form-label font-weight-medium text-dark">
-                                    Import Keywords 
+                                    Import Keywords
                                     <small class="text-muted">(optional)</small>
                                 </label>
                                 <div class="custom-file">
-                                    <input type="file" 
-                                           class="custom-file-input" 
-                                           id="csvFileInput" 
+                                    <input type="file"
+                                           class="custom-file-input"
+                                           id="csvFileInput"
                                            accept=".csv">
                                     <label class="custom-file-label" for="csvFileInput">Choose CSV file</label>
                                 </div>
                                 <small class="form-text text-muted mt-2">
                                     <i class="fas fa-download mr-1"></i>
-                                    <a href="{{asset('keywords.csv')}}" 
-                                       class="text-primary" 
+                                    <a href="{{asset('keywords.csv')}}"
+                                       class="text-primary"
                                        download>Download CSV Template</a>
                                 </small>
                             </div>
@@ -122,22 +151,22 @@
                                 <div id="manualKeywords">
                                     <div class="row keyword-row mb-2">
                                         <div class="col-8">
-                                            <input type="text" 
-                                                   name="keyword[]" 
-                                                   class="form-control" 
+                                            <input type="text"
+                                                   name="keyword[]"
+                                                   class="form-control"
                                                    placeholder="e.g. dog leash">
                                         </div>
                                         <div class="col-4">
-                                            <input type="number" 
-                                                   name="weight[]" 
-                                                   class="form-control" 
+                                            <input type="number"
+                                                   name="weight[]"
+                                                   class="form-control"
                                                    placeholder="Weight (e.g. 10)"
                                                    min="1">
                                         </div>
                                     </div>
                                 </div>
-                                <button type="button" 
-                                        class="btn btn-outline-secondary btn-sm mt-2" 
+                                <button type="button"
+                                        class="btn btn-outline-secondary btn-sm mt-2"
                                         id="addKeywordBtn">
                                     <i class="fas fa-plus mr-1"></i>
                                     Add Another Keyword
@@ -148,14 +177,14 @@
                             <div class="form-group mb-0 pt-3 border-top">
                                 <div class="row">
                                     <div class="col-sm-6">
-                                        <button type="button" 
+                                        <button type="button"
                                                 class="btn btn-outline-secondary btn-lg btn-block">
                                             <i class="fas fa-times mr-2"></i>
                                             Cancel
                                         </button>
                                     </div>
                                     <div class="col-sm-6">
-                                        <button type="submit" 
+                                        <button type="submit"
                                                 class="btn btn-success btn-lg btn-block">
                                             <i class="fas fa-check mr-2"></i>
                                             Create Campaign
@@ -176,61 +205,61 @@
     .bg-light {
         background-color: #f8f9fa !important;
     }
-    
+
     .form-label {
         color: #495057;
         font-weight: 500;
         margin-bottom: 8px;
         font-size: 0.95rem;
     }
-    
+
     .form-control:focus {
         border-color: #80bdff;
         box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.15);
     }
-    
+
     .input-group-text {
         color: #6c757d;
         background-color: #f8f9fa;
         border-color: #ced4da;
     }
-    
+
     .card {
         border-radius: 12px;
     }
-    
+
     .card-header {
         border-radius: 12px 12px 0 0 !important;
     }
-    
+
     .btn-success {
         background-color: #28a745;
         border-color: #28a745;
         font-weight: 500;
     }
-    
+
     .btn-success:hover {
         background-color: #218838;
         border-color: #1e7e34;
     }
-    
+
     .custom-file-label::after {
         content: "Browse";
     }
-    
+
     .keyword-row {
         animation: fadeIn 0.3s ease-in;
     }
-    
+
     @keyframes fadeIn {
         from { opacity: 0; transform: translateY(-10px); }
         to { opacity: 1; transform: translateY(0); }
     }
-    
+
     .text-primary {
         color: #007bff !important;
     }
-    
+
     .text-primary:hover {
         color: #0056b3 !important;
         text-decoration: none;
@@ -248,22 +277,22 @@ $(document).ready(function () {
         let fileName = $(this).val().split('\\').pop();
         $(this).next('.custom-file-label').html(fileName || 'Choose CSV file');
     });
-    
+
     // Add keyword functionality
     $('#addKeywordBtn').on('click', function() {
         const keywordRow = `
             <div class="row keyword-row mb-2">
                 <div class="col-8">
-                    <input type="text" 
-                           name="keyword[]" 
-                           class="form-control" 
+                    <input type="text"
+                           name="keyword[]"
+                           class="form-control"
                            placeholder="e.g. dog leash">
                 </div>
                 <div class="col-4">
                     <div class="input-group">
-                        <input type="number" 
-                               name="weight[]" 
-                               class="form-control" 
+                        <input type="number"
+                               name="weight[]"
+                               class="form-control"
                                placeholder="Weight"
                                min="1">
                         <div class="input-group-append">
@@ -277,14 +306,14 @@ $(document).ready(function () {
         `;
         $('#manualKeywords').append(keywordRow);
     });
-    
+
     // Remove keyword functionality
     $(document).on('click', '.remove-keyword', function() {
         $(this).closest('.keyword-row').fadeOut(300, function() {
             $(this).remove();
         });
     });
-    
+
     // CSV file processing
     $('#csvFileInput').on('change', function (event) {
         const file = event.target.files[0];
@@ -320,17 +349,17 @@ $(document).ready(function () {
                         <div class="form-group mb-2">
                             <div class="row keyword-row">
                                 <div class="col-8">
-                                    <input type="text" 
-                                           name="keyword[]" 
-                                           class="form-control form-control-sm" 
-                                           value="${keyword}" 
+                                    <input type="text"
+                                           name="keyword[]"
+                                           class="form-control form-control-sm"
+                                           value="${keyword}"
                                            placeholder="Keyword">
                                 </div>
                                 <div class="col-4">
-                                    <input type="number" 
-                                           name="weight[]" 
-                                           class="form-control form-control-sm" 
-                                           value="${weight}" 
+                                    <input type="number"
+                                           name="weight[]"
+                                           class="form-control form-control-sm"
+                                           value="${weight}"
                                            placeholder="Weight"
                                            min="1">
                                 </div>
