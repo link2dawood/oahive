@@ -99,13 +99,42 @@ class ContextualCampaignController extends Controller
     }
 
     /**
-     * Redirect to Amazon search with campaign keywords
+     * Generate contextual campaign link
      */
-    public function viewOnAmazon($id, Request $request)
+    public function generateLink($id)
     {
         $campaign = ContextualCampaign::with('keywords')->findOrFail($id);
 
         // Get marketplace domain mapping
+        
+        // Generate the contextual link URL
+        $contextualUrl = route('contextual.campaign.execute', [
+            'id' => $campaign->id,
+            'token' => $this->generateSecureToken($campaign)
+        ]);
+        
+        return response()->json([
+            'success' => true,
+            'campaign_link' => $contextualUrl,
+            'campaign_name' => $campaign->name,
+            'keywords_count' => $campaign->keywords->count()
+        ]);
+    }
+
+    /**
+     * Execute contextual campaign with background searches
+     */
+    public function executeCampaign($id, Request $request)
+    {
+        $campaign = ContextualCampaign::with('keywords')->findOrFail($id);
+        
+        // Validate token
+        $expectedToken = $this->generateSecureToken($campaign);
+        if ($request->get('token') !== $expectedToken) {
+            abort(403, 'Invalid campaign token');
+        }
+
+        // Get marketplace domain
         $marketplaceDomains = [
             'com' => 'amazon.com',
             'ca' => 'amazon.ca',
@@ -140,31 +169,58 @@ class ContextualCampaignController extends Controller
 
         // Redirect to Amazon
         return redirect()->away($amazonUrl);
+        
+        // Log campaign execution
+        $this->logCampaignExecution($campaign, $request);
+        
+        // Return the contextual search page
+        return view('contextual.execute', compact('campaign', 'domain'));
     }
 
     /**
-     * Generate contextual link for embedding
+     * API endpoint for keyword searches (used by frontend)
      */
-    public function generateContextualLink($id)
+    public function performSearch($id, Request $request)
     {
         $campaign = ContextualCampaign::findOrFail($id);
 
         // Generate the contextual link that can be embedded in websites
         $contextualUrl = route('contextual.campaign.view', $campaign->id);
 
+        $campaign = ContextualCampaign::with('keywords')->findOrFail($id);
+        $keyword = $request->get('keyword');
+        
+        // Get marketplace domain
+        $marketplaceDomains = [
+            'com' => 'amazon.com',
+            'ca' => 'amazon.ca', 
+            'com.mx' => 'amazon.com.mx',
+            'co.uk' => 'amazon.co.uk',
+            'de' => 'amazon.de',
+            'es' => 'amazon.es',
+            'fr' => 'amazon.fr',
+            'co.in' => 'amazon.in',
+            'it' => 'amazon.it',
+            'co.jp' => 'amazon.co.jp',
+            'com.br' => 'amazon.com.br'
+        ];
+        
+        $domain = $marketplaceDomains[$campaign->market_place] ?? 'amazon.com';
+        
+        // Build search URL
+        $searchUrl = "https://{$domain}/s?k=" . urlencode($keyword) . "&ref=contextual_search_{$campaign->id}";
+        
         return response()->json([
             'success' => true,
-            'contextual_link' => $contextualUrl,
-            'campaign_name' => $campaign->name,
-            'keywords' => $campaign->keywords->pluck('name')->toArray(),
-            'embed_code' => $this->generateEmbedCode($campaign, $contextualUrl)
+            'search_url' => $searchUrl,
+            'keyword' => $keyword
         ]);
     }
 
     /**
-     * Generate embed code for the contextual link
+     * Generate final ASIN URL
      */
-    private function generateEmbedCode($campaign, $contextualUrl)
+    public function getFinalUrl($id, Request $request)
     {
         $embedCode = "<!-- Contextual Campaign: {$campaign->name} -->\n";
         $embedCode .= "<script>\n";
@@ -192,19 +248,60 @@ class ContextualCampaignController extends Controller
         }
 
         return $embedCode;
+        $campaign = ContextualCampaign::findOrFail($id);
+        
+        // If destination URL is provided, use it
+        if (!empty($campaign->link)) {
+            return response()->json([
+                'success' => true,
+                'final_url' => $campaign->link,
+                'type' => 'destination_url'
+            ]);
+        }
+        
+        // Otherwise, build ASIN URL
+        $marketplaceDomains = [
+            'com' => 'amazon.com',
+            'ca' => 'amazon.ca', 
+            'com.mx' => 'amazon.com.mx',
+            'co.uk' => 'amazon.co.uk',
+            'de' => 'amazon.de',
+            'es' => 'amazon.es',
+            'fr' => 'amazon.fr',
+            'co.in' => 'amazon.in',
+            'it' => 'amazon.it',
+            'co.jp' => 'amazon.co.jp',
+            'com.br' => 'amazon.com.br'
+        ];
+        
+        $domain = $marketplaceDomains[$campaign->market_place] ?? 'amazon.com';
+        $asinUrl = "https://{$domain}/dp/{$campaign->asin}?ref=contextual_campaign_{$campaign->id}";
+        
+        return response()->json([
+            'success' => true,
+            'final_url' => $asinUrl,
+            'type' => 'asin_url'
+        ]);
     }
 
     /**
-     * Log campaign clicks for analytics
+     * Generate secure token for campaign
      */
-    private function logCampaignClick($campaign, $request)
+    private function generateSecureToken($campaign)
     {
-        // You can implement click tracking here
-        // For example, store in database, send to analytics service, etc.
 
-        \Log::info('Contextual Campaign Click', [
+        return hash('sha256', $campaign->id . $campaign->created_at . config('app.key'));
+    }
+
+    /**
+     * Log campaign execution
+     */
+    private function logCampaignExecution($campaign, $request)
+    {
+        \Log::info('Contextual Campaign Executed', [
             'campaign_id' => $campaign->id,
             'campaign_name' => $campaign->name,
+            'keywords_count' => $campaign->keywords->count(),
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
             'referer' => $request->header('referer'),

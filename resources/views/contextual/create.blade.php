@@ -86,6 +86,60 @@
                                 </small>
                             </div>
 
+                            <!-- Marketplace -->
+                            <div class="form-group mb-4">
+                                <label class="form-label font-weight-medium text-dark">Marketplace</label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-light border-right-0">
+                                            <i class="fas fa-globe text-muted"></i>
+                                        </span>
+                                    </div>
+                                    <select name="market_place" 
+                                            class="form-control form-control-lg border-left-0" 
+                                            required>
+                                        <option value="">Select Marketplace</option>
+                                        <option value="com">🇺🇸 United States</option>
+                                        <option value="ca">🇨🇦 Canada</option>
+                                        <option value="com.mx">🇲🇽 Mexico</option>
+                                        <option value="co.uk">🇬🇧 United Kingdom</option>
+                                        <option value="de">🇩🇪 Germany</option>
+                                        <option value="es">🇪🇸 Spain</option>
+                                        <option value="fr">🇫🇷 France</option>
+                                        <option value="co.in">🇮🇳 India</option>
+                                        <option value="it">🇮🇹 Italy</option>
+                                        <option value="co.jp">🇯🇵 Japan</option>
+                                        <option value="com.br">🇧🇷 Brazil</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Mass (Optional) -->
+                            <div class="form-group mb-4">
+                                <label class="form-label font-weight-medium text-dark">
+                                    Mass 
+                                    <small class="text-muted">(optional)</small>
+                                </label>
+                                <div class="input-group">
+                                    <div class="input-group-prepend">
+                                        <span class="input-group-text bg-light border-right-0">
+                                            <i class="fas fa-weight text-muted"></i>
+                                        </span>
+                                    </div>
+                                    <input type="text" 
+                                           name="mass" 
+                                           class="form-control form-control-lg border-left-0" 
+                                           placeholder="Enter mass value">
+                                </div>
+                                <small class="form-text text-muted mt-2">
+                                    <i class="fas fa-info-circle mr-1"></i>
+                                    Used for campaign tracking and attribution
+                                </small>
+                            </div>-info-circle mr-1"></i>
+                                    Amazon Standard Identification Number for your product
+                                </small>
+                            </div>
+
                             <!-- Keywords -->
                             <div class="form-group mb-4">
                                 <label for="keywordInput" class="form-label font-weight-medium text-dark">Keywords</label>
@@ -170,6 +224,61 @@
                                                     </select>
                                                 </div>
                                             </div>
+                                        </div>
+                                        
+                                        <!-- Tracking Settings -->
+                                        <hr class="my-4">
+                                        <h6 class="text-muted mb-3">
+                                            <i class="fas fa-code mr-2"></i>
+                                            Tracking Settings
+                                        </h6>
+                                        
+                                        <!-- Head Tracking -->
+                                        <div class="form-group mb-3">
+                                            <label for="head_tracking" class="form-label font-weight-medium text-dark">
+                                                Head Tracking Code 
+                                                <small class="text-muted">(optional)</small>
+                                            </label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-light border-right-0">
+                                                        <i class="fas fa-code text-muted"></i>
+                                                    </span>
+                                                </div>
+                                                <textarea name="head_tracking" 
+                                                          id="head_tracking"
+                                                          class="form-control border-left-0" 
+                                                          rows="3" 
+                                                          placeholder="<!-- Head tracking code goes here -->"></textarea>
+                                            </div>
+                                            <small class="form-text text-muted mt-2">
+                                                <i class="fas fa-info-circle mr-1"></i>
+                                                Code that will be placed in the &lt;head&gt; section of your campaign page
+                                            </small>
+                                        </div>
+
+                                        <!-- Body Tracking -->
+                                        <div class="form-group mb-0">
+                                            <label for="body_tracking" class="form-label font-weight-medium text-dark">
+                                                Body Tracking Code 
+                                                <small class="text-muted">(optional)</small>
+                                            </label>
+                                            <div class="input-group">
+                                                <div class="input-group-prepend">
+                                                    <span class="input-group-text bg-light border-right-0">
+                                                        <i class="fas fa-code text-muted"></i>
+                                                    </span>
+                                                </div>
+                                                <textarea name="body_tracking" 
+                                                          id="body_tracking"
+                                                          class="form-control border-left-0" 
+                                                          rows="3" 
+                                                          placeholder="<!-- Body tracking code goes here -->"></textarea>
+                                            </div>
+                                            <small class="form-text text-muted mt-2">
+                                                <i class="fas fa-info-circle mr-1"></i>
+                                                Code that will be placed in the &lt;body&gt; section of your campaign page
+                                            </small>
                                         </div>
                                     </div>
                                 </div>

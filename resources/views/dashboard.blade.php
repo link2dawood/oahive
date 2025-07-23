@@ -122,6 +122,7 @@
                         @endforelse
                       </div>
                     </td>
+                    <!-- In the Google Campaigns table, add this button -->
                     <td class="align-middle text-center">
                       <button data-link="{{ $campaign->link }}"
                         class="btn btn-outline-secondary btn-sm btn-copy"
@@ -269,32 +270,22 @@
                     </div>
                   </td>
                   <td class="align-middle text-center">
-                    <button data-link="{{ $campaign_new->link }}"
-                      class="btn btn-outline-secondary btn-sm btn-copy"
-                      title="Copy Campaign Link">
+                      <button class="btn btn-outline-primary btn-sm get-campaign-link" 
+                      data-id="{{ $campaign_new->id }}"
+                      title="Get Campaign Link">
                       <i class="fas fa-link mr-1"></i>
-                      Copy Link
+                      Get Campaign Link
                     </button>
                   </td>
-                  <!-- Add this button next to your existing Copy Link button -->
                   <td class="align-middle text-center">
-                    <a href="{{ route('contextual.campaign.view', $campaign_new->id) }}"
-                      class="btn btn-outline-primary btn-sm"
-                      title="View on Amazon"
-                      target="_blank">
-                      <i class="fas fa-external-link-alt mr-1"></i>
-                      View on Amazon
-                    </a>
-                  </td>
-                  <td class="align-middle text-center">
-                    <a href="{{ route('contextual.campaign.edit', $campaign_new->id ?? 0) }}"
-                      class="btn btn-outline-warning btn-sm"
+                    <a href="{{ route('contextual.campaign.edit', $campaign_new->id ?? 0) }}" 
+                      class="btn btn-outline-warning btn-sm" 
                       title="Edit Campaign">
                       <i class="fas fa-edit"></i>
                     </a>
                   </td>
                   <td class="align-middle text-center">
-                    <button class="btn btn-outline-danger btn-sm delete-btn"
+                    <button class="btn btn-outline-danger btn-sm delete-btn" 
                     data-id="{{ $campaign_new->id ?? 0 }}"
                     data-name="{{ $campaign_new->name ?? 'Campaign' }}"
                     data-type="contextual"
@@ -309,8 +300,8 @@
                   <div class="text-muted">
                     <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
                     <h5>No Contextual Campaigns</h5>
-                    <p class="mb-3">Get started by creating your first contextual campaign</p>
-                    <a href="{{ route('contextual.campaign') }}" class="btn btn-info">
+                    <p class="mb-3">Get started by creating your first campaign</p>
+                    <a href="{{ route('contextual.campaign') }}" class="btn btn-success">
                       <i class="fas fa-plus mr-2"></i>
                       Create Campaign
                     </a>
@@ -324,6 +315,145 @@
       </div>
     </div>
   </div>
+</div>
+
+{{-- Contextual Link Campaigns Section --}}
+<div class="row">
+  <div class="col-12">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white border-0 py-3">
+        <div class="d-flex justify-content-between align-items-center">
+          <h5 class="card-title mb-0 text-dark d-flex align-items-center">
+            <i class="fas fa-layer-group text-info mr-3"></i>
+            Contextual Link Campaigns
+            <span class="badge badge-secondary ml-2">{{ count($contextualCampaigns ?? []) }}</span>
+          </h5>
+          <a href="{{ route('contextual.campaign') }}" class="btn btn-info">
+            <i class="fas fa-plus mr-2"></i>
+            New Contextual Campaign
+          </a>
+        </div>
+      </div>
+      
+      <div class="card-body p-0">
+        <!-- Sorting Controls -->
+        <div class="px-4 py-3 bg-light border-bottom">
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="btn-group" role="group">
+              <button type="button" class="btn btn-outline-secondary btn-sm sort-btn" data-sort="asc" data-table="contextual">
+                <i class="fas fa-sort-alpha-down mr-1"></i>
+                A-Z
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm sort-btn" data-sort="desc" data-table="contextual">
+                <i class="fas fa-sort-alpha-up mr-1"></i>
+                Z-A
+              </button>
+            </div>
+            <div class="text-muted small">
+              <i class="fas fa-info-circle mr-1"></i>
+              Click column headers to sort
+            </div>
+          </div>
+        </div>
+        
+        <!-- Contextual Campaigns Table -->
+        <div class="table-responsive">
+          <table class="table table-hover mb-0" id="contextualCampaignsTable">
+            <thead class="thead-light">
+              <tr>
+                <th class="border-0 sortable" data-column="name">
+                  <i class="fas fa-tag text-muted mr-2"></i>
+                  Campaign Name
+                  <i class="fas fa-sort text-muted ml-1"></i>
+                </th>
+                <th class="border-0 sortable" data-column="asin">
+                  <i class="fas fa-barcode text-muted mr-2"></i>
+                  ASIN
+                  <i class="fas fa-sort text-muted ml-1"></i>
+                </th>
+                <th class="border-0">
+                  <i class="fas fa-tags text-muted mr-2"></i>
+                  Keywords
+                </th>
+                <th class="border-0 text-center" colspan="3">
+                  <i class="fas fa-cogs text-muted mr-2"></i>
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse ($contextualCampaigns ?? [] as $campaign_new)
+              <tr>
+                <td class="align-middle">
+                  <div class="d-flex align-items-center">
+                    <div class="campaign-avatar bg-info text-white rounded-circle d-flex align-items-center justify-content-center mr-3" style="width: 40px; height: 40px;">
+                      {{ substr($campaign_new->name, 0, 2) }}
+                    </div>
+                    <div>
+                      <h6 class="mb-0">{{ $campaign_new->name }}</h6>
+                      <small class="text-muted">Created {{ $campaign_new->created_at ? $campaign_new->created_at->diffForHumans() : 'N/A' }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td class="align-middle">
+                  <code class="bg-light px-2 py-1 rounded">{{ $campaign_new->asin }}</code>
+                </td>
+                <td class="align-middle">
+                  <div class="keywords-container">
+                    @forelse ($campaign_new->keywords ?? [] as $keyword)
+                    <span class="badge badge-light border mr-1 mb-1">{{ $keyword->name }}</span>
+                    @empty
+                    <span class="text-muted">No keywords</span>
+                    @endforelse
+                  </div>
+                </td>
+                <!-- Add this button next to your existing Copy Link button -->
+                <td class="align-middle text-center">
+                  <button class="btn btn-outline-info btn-sm get-contextual-link" 
+                  data-id="{{ $campaign_new->id }}"
+                  title="Get Contextual Link">
+                  <i class="fas fa-link mr-1"></i>
+                  Get Contextual Link
+                </button>
+              </td>
+              <td class="align-middle text-center">
+                <a href="{{ route('contextual.campaign.edit', $campaign_new->id ?? 0) }}" 
+                  class="btn btn-outline-warning btn-sm" 
+                  title="Edit Campaign">
+                  <i class="fas fa-edit"></i>
+                </a>
+              </td>
+              <td class="align-middle text-center">
+                <button class="btn btn-outline-danger btn-sm delete-btn" 
+                data-id="{{ $campaign_new->id ?? 0 }}"
+                data-name="{{ $campaign_new->name ?? 'Campaign' }}"
+                data-type="contextual"
+                title="Delete Campaign">
+                <i class="fas fa-trash"></i>
+              </button>
+            </td>
+          </tr>
+          @empty
+          <tr>
+            <td colspan="6" class="text-center py-5">
+              <div class="text-muted">
+                <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
+                <h5>No Contextual Campaigns</h5>
+                <p class="mb-3">Get started by creating your first contextual campaign</p>
+                <a href="{{ route('contextual.campaign') }}" class="btn btn-info">
+                  <i class="fas fa-plus mr-2"></i>
+                  Create Campaign
+                </a>
+              </div>
+            </td>
+          </tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -499,6 +629,70 @@
       }
     });
 
+    // Handle contextual link generation
+    $('.get-contextual-link').on('click', function() {
+      const campaignId = $(this).data('id');
+      const button = $(this);
+      const originalText = button.html();
+      
+      button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Generating...');
+      
+      $.get(`/contextual/campaign/link/${campaignId}`)
+      .done(function(response) {
+        if (response.success) {
+          // Copy to clipboard
+          navigator.clipboard.writeText(response.campaign_link).then(() => {
+            button.removeClass('btn-outline-info').addClass('btn-success');
+            button.html('<i class="fas fa-check mr-1"></i>Copied!');
+            
+            setTimeout(() => {
+              button.removeClass('btn-success').addClass('btn-outline-info');
+              button.html(originalText);
+              button.prop('disabled', false);
+            }, 3000);
+          });
+        }
+      })
+      .fail(function() {
+        button.html('<i class="fas fa-times mr-1"></i>Error');
+        setTimeout(() => {
+          button.html(originalText);
+          button.prop('disabled', false);
+        }, 2000);
+      });
+    });
+    // Handle Google campaign link generation
+    $('.get-campaign-link').on('click', function() {
+      const campaignId = $(this).data('id');
+      const button = $(this);
+      const originalText = button.html();
+      
+      button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Generating...');
+      
+      $.get(`/campaign/link/${campaignId}`)
+      .done(function(response) {
+        if (response.success) {
+          // Copy to clipboard
+          navigator.clipboard.writeText(response.campaign_link).then(() => {
+            button.removeClass('btn-outline-primary').addClass('btn-success');
+            button.html('<i class="fas fa-check mr-1"></i>Copied!');
+            
+            setTimeout(() => {
+              button.removeClass('btn-success').addClass('btn-outline-primary');
+              button.html(originalText);
+              button.prop('disabled', false);
+            }, 3000);
+          });
+        }
+      })
+      .fail(function() {
+        button.html('<i class="fas fa-times mr-1"></i>Error');
+        setTimeout(() => {
+          button.html(originalText);
+          button.prop('disabled', false);
+        }, 2000);
+      });
+    });
     function showCopySuccess(button, originalText) {
       button.removeClass('btn-outline-secondary').addClass('btn-success copied');
       button.html('<i class="fas fa-check mr-1"></i>Copied!');
