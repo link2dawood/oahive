@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\CampaignController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\ContextualCampaignController;
 
 use Illuminate\Support\Facades\Route;
@@ -42,20 +41,21 @@ Route::middleware('auth')->group(function () {
     Route::get('/contextual/campaign/view/{id}', [ContextualCampaignController::class, 'viewOnAmazon'])->name('contextual.campaign.view');
     Route::get('/contextual/campaign/link/{id}', [ContextualCampaignController::class, 'generateContextualLink'])->name('contextual.campaign.link');
     
-    Route::get('/users', [UserController::class, 'list'])->name('admin.users');
-    Route::get('/user/create', [UserController::class, 'usercreate'])->name('admin.user.create');
-    Route::post('/user/store', [UserController::class, 'userstore'])->name('admin.user.store');
-    Route::get('/user/edit/{id}', [UserController::class, 'useredit'])->name('admin.user.edit');
-    Route::post('/user/edit/{id}', [UserController::class, 'userupdate'])->name('admin.user.update');
-    Route::get('/user/delete/{id}', [UserController::class, 'userdelete'])->name('admin.user.delete');
-    
     // Contextual Campaign Execution Routes
     Route::get('/contextual/campaign/execute/{id}', [ContextualCampaignController::class, 'executeCampaign'])->name('contextual.campaign.execute');
     Route::get('/contextual/campaign/search/{id}', [ContextualCampaignController::class, 'performSearch'])->name('contextual.campaign.search');
     Route::get('/contextual/campaign/final/{id}', [ContextualCampaignController::class, 'getFinalUrl'])->name('contextual.campaign.final');
     Route::get('/contextual/campaign/link/{id}', [ContextualCampaignController::class, 'generateLink'])->name('contextual.campaign.link');
     
-
+    
+    Route::get('/users', [CampaignController::class, 'list'])->name('admin.users');
+    Route::get('/user/create', [CampaignController::class, 'usercreate'])->name('admin.user.create');
+    Route::post('/user/store', [CampaignController::class, 'userstore'])->name('admin.user.store');
+    Route::get('/user/edit/{id}', [CampaignController::class, 'useredit'])->name('admin.user.edit');
+    Route::post('/user/edit/{id}', [CampaignController::class, 'userupdate'])->name('admin.user.update');
+    Route::get('/user/delete/{id}', [CampaignController::class, 'userdelete'])->name('admin.user.delete');
+    
+    
     
     
     

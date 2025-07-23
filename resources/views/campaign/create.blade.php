@@ -16,36 +16,6 @@
                     <div class="card-body px-4 pb-4">
                         <form action="{{ route('campaign.store') }}" method="POST" enctype="multipart/form-data">
                             @csrf
-
-                            @if(auth()->user()->role === 'admin')
-                                                        <div class="form-group mb-4">
-                                <label class="form-label font-weight-medium text-dark">Users</label>
-                                <div class="input-group">
-                                    <div class="input-group-prepend">
-                                        <span class="input-group-text bg-light border-right-0">
-                                            <i class="fas fa-users text-muted"></i>
-                                        </span>
-                                    </div>
-                                    <select name="user_id"
-                                            class="form-control form-control-lg border-left-0"
-                                            required>
-                                        <option value="">Select User</option>
-                                        @foreach($users as $user)
-                                            <option value="{{ $user->id }}">{{ $user->name }}</option>
-                                        @endforeach
-
-
-                                    </select>
-                                </div>
-                            </div>
-
-                            @else
-                            <input type="hidden" name="user_id" value="{{ auth()->user()->id }} ">
-
-                            @endif
-                                <!-- User Selection for Admins -->
-
-
                             <!-- Campaign Name -->
                             <div class="form-group mb-4">
                                 <label for="campaignName" class="form-label font-weight-medium text-dark">Campaign Name</label>
