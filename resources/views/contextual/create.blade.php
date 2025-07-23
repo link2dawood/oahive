@@ -60,30 +60,29 @@
 
                             <!-- Keywords -->
                             <div class="form-group mb-4">
-                                <label for="keywords" class="form-label font-weight-medium text-dark">Keywords</label>
+                                <label for="keywordInput" class="form-label font-weight-medium text-dark">Keywords</label>
                                 <div class="input-group">
                                     <div class="input-group-prepend">
                                         <span class="input-group-text bg-light border-right-0">
                                             <i class="fas fa-tags text-muted"></i>
                                         </span>
                                     </div>
-                                    <textarea class="form-control form-control-lg border-left-0" 
-                                              id="keywords" 
-                                              name="keywords" 
-                                              rows="3"
-                                              placeholder="Enter keywords separated by commas (e.g., dog leash, pet supplies, walking gear)" 
-                                              required></textarea>
+                                    <input type="text" 
+                                           class="form-control form-control-lg border-left-0" 
+                                           id="keywordInput" 
+                                           placeholder="Type keyword and press Enter or comma to add"
+                                           autocomplete="off">
                                 </div>
                                 <small class="form-text text-muted mt-2">
-                                    <i class="fas fa-lightbulb mr-1"></i>
-                                    Separate multiple keywords with commas for better targeting
+                                    <i class="fas fa-keyboard mr-1"></i>
+                                    Press Enter or comma to add keywords. Click × to remove them.
                                 </small>
-                                <div id="keywordPreview" class="mt-3" style="display: none;">
-                                    <div class="alert alert-info py-2">
-                                        <strong>Keywords Preview:</strong>
-                                        <div id="keywordTags" class="mt-2"></div>
-                                    </div>
-                                </div>
+                                
+                                <!-- Keywords Display -->
+                                <div id="keywordTags" class="mt-3"></div>
+                                
+                                <!-- Hidden input to store keywords for form submission -->
+                                <input type="hidden" id="keywordsHidden" name="keywords" required>
                             </div>
 
                             <!-- Campaign Link -->
@@ -218,15 +217,34 @@
         border-color: #1e7e34;
     }
     
-    .keyword-tag {
+    .keyword-badge {
         display: inline-block;
-        background-color: #e9ecef;
-        color: #495057;
-        padding: 4px 8px;
+        background-color: #007bff;
+        color: white;
+        padding: 6px 12px;
         margin: 2px;
-        border-radius: 12px;
+        border-radius: 20px;
         font-size: 0.85rem;
-        border: 1px solid #ced4da;
+        border: none;
+        animation: fadeIn 0.3s ease-in;
+    }
+    
+    .keyword-badge .btn-close {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.1rem;
+        padding: 0;
+        margin-left: 8px;
+        cursor: pointer;
+        line-height: 1;
+        opacity: 0.8;
+        font-weight: bold;
+    }
+    
+    .keyword-badge .btn-close:hover {
+        opacity: 1;
+        transform: scale(1.1);
     }
     
     .btn-link:focus {
@@ -273,25 +291,95 @@
 
 <script>
 $(document).ready(function() {
-    // Keywords preview functionality
-    $('#keywords').on('input', function() {
-        const keywords = $(this).val().trim();
-        if (keywords) {
-            const keywordArray = keywords.split(',').map(k => k.trim()).filter(k => k.length > 0);
-            if (keywordArray.length > 0) {
-                let tagsHtml = '';
-                keywordArray.forEach(keyword => {
-                    tagsHtml += `<span class="keyword-tag">${keyword}</span>`;
-                });
-                $('#keywordTags').html(tagsHtml);
-                $('#keywordPreview').slideDown(200);
-            } else {
-                $('#keywordPreview').slideUp(200);
+    let keywords = [];
+    
+    // Keyword input functionality
+    $('#keywordInput').on('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault(); // Prevent form submission
+            let keyword = $(this).val().trim();
+            if (keyword !== '') {
+                addKeyword(keyword);
+                $(this).val('');
             }
-        } else {
-            $('#keywordPreview').slideUp(200);
+            return false; // Stop event propagation
         }
     });
+    
+    // Handle comma input
+    $('#keywordInput').on('keyup', function(e) {
+        if (e.key === ',') {
+            e.preventDefault();
+            let keyword = $(this).val().trim().replace(/,+$/, '');
+            if (keyword !== '') {
+                addKeyword(keyword);
+                $(this).val('');
+            }
+        }
+    });
+    
+    // Add keyword function
+    function addKeyword(keyword) {
+        // Check if keyword already exists
+        if (keywords.includes(keyword.toLowerCase())) {
+            showKeywordError('Keyword already exists');
+            return;
+        }
+        
+        // Add to keywords array
+        keywords.push(keyword.toLowerCase());
+        
+        // Create keyword badge
+        const keywordBadge = $(`
+            <span class="keyword-badge mr-1 mb-2 d-inline-flex align-items-center">
+                ${keyword}
+                <button type="button" class="btn-close ml-2" data-keyword="${keyword.toLowerCase()}" aria-label="Remove">×</button>
+            </span>
+        `);
+        
+        $('#keywordTags').append(keywordBadge);
+        updateHiddenInput();
+        
+        // Add remove functionality
+        keywordBadge.find('.btn-close').on('click', function() {
+            const keywordToRemove = $(this).data('keyword');
+            keywords = keywords.filter(k => k !== keywordToRemove);
+            keywordBadge.fadeOut(300, function() {
+                $(this).remove();
+                updateHiddenInput();
+            });
+        });
+    }
+    
+    // Update hidden input with comma-separated keywords
+    function updateHiddenInput() {
+        const keywordString = keywords.join(',');
+        $('#keywordsHidden').val(keywordString);
+        
+        // Update form validation
+        if (keywords.length > 0) {
+            $('#keywordsHidden')[0].setCustomValidity('');
+        } else {
+            $('#keywordsHidden')[0].setCustomValidity('Please add at least one keyword');
+        }
+    }
+    
+    // Show keyword error
+    function showKeywordError(message) {
+        const input = $('#keywordInput');
+        input.addClass('is-invalid');
+        
+        if (!input.next('.invalid-feedback').length) {
+            input.after(`<div class="invalid-feedback">${message}</div>`);
+        } else {
+            input.next('.invalid-feedback').text(message);
+        }
+        
+        setTimeout(() => {
+            input.removeClass('is-invalid');
+            input.next('.invalid-feedback').remove();
+        }, 2000);
+    }
     
     // ASIN validation
     $('#asin').on('input', function() {
@@ -326,8 +414,16 @@ $(document).ready(function() {
         }
     });
     
-    // Form submission with loading state
-    $('form').on('submit', function() {
+    // Form submission validation and loading state
+    $('form').on('submit', function(e) {
+        // Check if at least one keyword is added
+        if (keywords.length === 0) {
+            e.preventDefault();
+            showKeywordError('Please add at least one keyword');
+            $('#keywordInput').focus();
+            return false;
+        }
+        
         const submitBtn = $(this).find('button[type="submit"]');
         const originalText = submitBtn.html();
         
@@ -342,7 +438,7 @@ $(document).ready(function() {
     
     // Advanced settings toggle icon
     $('[data-toggle="collapse"]').on('click', function() {
-        const icon = $(this).find('.fa-chevron-down');
+        const icon = $(this).find('.fa-chevron-down, .fa-chevron-up');
         if ($(this).hasClass('collapsed')) {
             icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
         } else {
@@ -376,6 +472,9 @@ $(document).ready(function() {
             inputGroup.next('.char-counter').remove();
         }
     });
+    
+    // Initialize hidden input validation
+    updateHiddenInput();
 });
 </script>
 

@@ -34,7 +34,9 @@ Route::get('/', function () {
     Route::post('/contextual/campaign/edit/{id}', [ContextualCampaignController::class, 'update'])->name('contextual.campaign.update');
     Route::get('/contextual/campaign/delete/{id}', [ContextualCampaignController::class, 'destroy'])->name('contextual.campaign.delete');
 
-
+    // Add these routes to your existing contextual campaign routes
+Route::get('/contextual/campaign/view/{id}', [ContextualCampaignController::class, 'viewOnAmazon'])->name('contextual.campaign.view');
+Route::get('/contextual/campaign/link/{id}', [ContextualCampaignController::class, 'generateContextualLink'])->name('contextual.campaign.link');
 
 
 

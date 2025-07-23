@@ -129,7 +129,8 @@
                                     <input type="text" 
                                            id="keywordInput" 
                                            class="form-control form-control-lg border-left-0" 
-                                           placeholder="Type keyword and press Enter or comma to add">
+                                           placeholder="Type keyword and press Enter or comma to add"
+                                           autocomplete="off">
                                 </div>
                                 <small class="form-text text-muted mt-2">
                                     <i class="fas fa-keyboard mr-1"></i>
@@ -140,14 +141,16 @@
                                 <div id="keywordTags" class="mt-3">
                                     @if(isset($campaign->keywords))
                                         @foreach ($campaign->keywords as $keyword)
-                                            <span class="keyword-badge badge badge-primary mr-1 mb-2 d-inline-flex align-items-center">
+                                            <span class="keyword-badge mr-1 mb-2 d-inline-flex align-items-center">
                                                 {{ $keyword->name ?? '' }}
-                                                <input type="hidden" name="keyword[]" value="{{ $keyword->name ?? '' }}">
-                                                <button type="button" class="btn-close ml-2" aria-label="Remove">×</button>
+                                                <button type="button" class="btn-close ml-2" data-keyword="{{ strtolower($keyword->name ?? '') }}" aria-label="Remove">×</button>
                                             </span>
                                         @endforeach
                                     @endif
                                 </div>
+                                
+                                <!-- Hidden input to store keywords for form submission -->
+                                <input type="hidden" id="keywordsHidden" name="keywords" required>
                             </div>
 
                             <!-- Tracking Settings -->
@@ -320,8 +323,14 @@
     }
     
     .keyword-badge {
-        font-size: 0.9rem;
-        padding: 0.5em 0.75em;
+        display: inline-block;
+        background-color: #007bff;
+        color: white;
+        padding: 6px 12px;
+        margin: 2px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        border: none;
         animation: fadeIn 0.3s ease-in;
     }
     
@@ -329,16 +338,18 @@
         background: none;
         border: none;
         color: white;
-        font-size: 1.2rem;
+        font-size: 1.1rem;
         padding: 0;
-        margin-left: 0.5rem;
+        margin-left: 8px;
         cursor: pointer;
         line-height: 1;
         opacity: 0.8;
+        font-weight: bold;
     }
     
     .keyword-badge .btn-close:hover {
         opacity: 1;
+        transform: scale(1.1);
     }
     
     @keyframes fadeIn {
@@ -386,73 +397,117 @@
 
 <script>
 $(document).ready(function () {
-    const $input = $('#keywordInput');
-    const $tagContainer = $('#keywordTags');
-
-    // Add keyword functionality
-    $input.on('keyup', function (e) {
-        if (e.key === 'Enter' || e.key === ',') {
-            e.preventDefault();
-            let keyword = $input.val().trim().replace(/,+$/, '');
-            if (keyword !== '') {
-                addKeywordTag(keyword);
-                $input.val('');
-            }
+    let keywords = [];
+    
+    // Initialize keywords from existing campaign data
+    $('#keywordTags .keyword-badge').each(function() {
+        const keywordText = $(this).text().replace('×', '').trim();
+        if (keywordText) {
+            keywords.push(keywordText.toLowerCase());
         }
-    });
-
-    // Function to add keyword tag
-    function addKeywordTag(keyword) {
-        // Check if keyword already exists
-        let exists = false;
-        $tagContainer.find('input[name="keyword[]"]').each(function() {
-            if ($(this).val().toLowerCase() === keyword.toLowerCase()) {
-                exists = true;
-                return false;
-            }
-        });
-        
-        if (exists) {
-            // Show brief highlight or message
-            $input.addClass('is-invalid');
-            setTimeout(() => $input.removeClass('is-invalid'), 1000);
-            return;
-        }
-
-        const tag = $(`
-            <span class="keyword-badge badge badge-primary mr-1 mb-2 d-inline-flex align-items-center">
-                ${keyword}
-                <input type="hidden" name="keyword[]" value="${keyword}">
-                <button type="button" class="btn-close ml-2" aria-label="Remove">×</button>
-            </span>
-        `);
-
-        $tagContainer.append(tag);
-
-        // Add remove functionality to new tag
-        tag.find('.btn-close').on('click', function () {
-            tag.fadeOut(300, function() {
-                tag.remove();
-                updateKeywordCount();
-            });
-        });
-        
-        updateKeywordCount();
-    }
-
-    // Enable removing preloaded tags
-    $(document).on('click', '.btn-close', function () {
-        $(this).parent().fadeOut(300, function() {
-            $(this).remove();
-            updateKeywordCount();
-        });
     });
     
-    // Update keyword count
-    function updateKeywordCount() {
-        const count = $tagContainer.find('.keyword-badge').length;
-        // You can add a counter display here if needed
+    // Keyword input functionality
+    $('#keywordInput').on('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault(); // Prevent form submission
+            let keyword = $(this).val().trim();
+            if (keyword !== '') {
+                addKeyword(keyword);
+                $(this).val('');
+            }
+            return false; // Stop event propagation
+        }
+    });
+    
+    // Handle comma input
+    $('#keywordInput').on('keyup', function(e) {
+        if (e.key === ',') {
+            e.preventDefault();
+            let keyword = $(this).val().trim().replace(/,+$/, '');
+            if (keyword !== '') {
+                addKeyword(keyword);
+                $(this).val('');
+            }
+        }
+    });
+    
+    // Add keyword function
+    function addKeyword(keyword) {
+        // Check if keyword already exists
+        if (keywords.includes(keyword.toLowerCase())) {
+            showKeywordError('Keyword already exists');
+            return;
+        }
+        
+        // Add to keywords array
+        keywords.push(keyword.toLowerCase());
+        
+        // Create keyword badge
+        const keywordBadge = $(`
+            <span class="keyword-badge mr-1 mb-2 d-inline-flex align-items-center">
+                ${keyword}
+                <button type="button" class="btn-close ml-2" data-keyword="${keyword.toLowerCase()}" aria-label="Remove">×</button>
+            </span>
+        `);
+        
+        $('#keywordTags').append(keywordBadge);
+        updateHiddenInput();
+        
+        // Add remove functionality
+        keywordBadge.find('.btn-close').on('click', function() {
+            const keywordToRemove = $(this).data('keyword');
+            keywords = keywords.filter(k => k !== keywordToRemove);
+            keywordBadge.fadeOut(300, function() {
+                $(this).remove();
+                updateHiddenInput();
+            });
+        });
     }
+    
+    // Update hidden input with comma-separated keywords
+    function updateHiddenInput() {
+        const keywordString = keywords.join(',');
+        $('#keywordsHidden').val(keywordString);
+        
+        // Update form validation
+        if (keywords.length > 0) {
+            $('#keywordsHidden')[0].setCustomValidity('');
+        } else {
+            $('#keywordsHidden')[0].setCustomValidity('Please add at least one keyword');
+        }
+    }
+    
+    // Show keyword error
+    function showKeywordError(message) {
+        const input = $('#keywordInput');
+        input.addClass('is-invalid');
+        
+        if (!input.next('.invalid-feedback').length) {
+            input.after(`<div class="invalid-feedback">${message}</div>`);
+        } else {
+            input.next('.invalid-feedback').text(message);
+        }
+        
+        setTimeout(() => {
+            input.removeClass('is-invalid');
+            input.next('.invalid-feedback').remove();
+        }, 2000);
+    }
+    
+    // Enable removing preloaded tags
+    $(document).on('click', '.btn-close', function () {
+        const keywordToRemove = $(this).data('keyword');
+        const keywordBadge = $(this).closest('.keyword-badge');
+        
+        // Remove from keywords array
+        keywords = keywords.filter(k => k !== keywordToRemove);
+        
+        keywordBadge.fadeOut(300, function() {
+            $(this).remove();
+            updateHiddenInput();
+        });
+    });
     
     // ASIN validation
     $('#asin').on('input', function() {
@@ -462,8 +517,12 @@ $(document).ready(function () {
         
         if (asin && !asinPattern.test(asin)) {
             inputGroup.addClass('is-invalid');
+            if (!inputGroup.next('.invalid-feedback').length) {
+                inputGroup.after('<div class="invalid-feedback">ASIN should be 10 characters (letters and numbers)</div>');
+            }
         } else {
             inputGroup.removeClass('is-invalid');
+            inputGroup.next('.invalid-feedback').remove();
         }
     });
     
@@ -474,23 +533,25 @@ $(document).ready(function () {
         
         if (url && !url.includes('amazon')) {
             inputGroup.addClass('is-invalid');
+            if (!inputGroup.next('.invalid-feedback').length) {
+                inputGroup.after('<div class="invalid-feedback">Please enter a valid Amazon product URL</div>');
+            }
         } else {
             inputGroup.removeClass('is-invalid');
+            inputGroup.next('.invalid-feedback').remove();
         }
     });
     
-    // Collapse toggle icons
-    $('[data-toggle="collapse"]').on('click', function() {
-        const icon = $(this).find('.fa-chevron-down, .fa-chevron-up');
-        if ($(this).hasClass('collapsed')) {
-            icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
-        } else {
-            icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
+    // Form submission validation and loading state
+    $('form').on('submit', function(e) {
+        // Check if at least one keyword is added
+        if (keywords.length === 0) {
+            e.preventDefault();
+            showKeywordError('Please add at least one keyword');
+            $('#keywordInput').focus();
+            return false;
         }
-    });
-    
-    // Form submission with loading state
-    $('form').on('submit', function() {
+        
         const submitBtn = $(this).find('button[type="submit"]');
         const originalText = submitBtn.html();
         
@@ -503,8 +564,18 @@ $(document).ready(function () {
         }, 5000);
     });
     
-    // Initialize keyword count
-    updateKeywordCount();
+    // Collapse toggle icons
+    $('[data-toggle="collapse"]').on('click', function() {
+        const icon = $(this).find('.fa-chevron-down, .fa-chevron-up');
+        if ($(this).hasClass('collapsed')) {
+            icon.removeClass('fa-chevron-down').addClass('fa-chevron-up');
+        } else {
+            icon.removeClass('fa-chevron-up').addClass('fa-chevron-down');
+        }
+    });
+    
+    // Initialize hidden input with existing keywords
+    updateHiddenInput();
 });
 </script>
 
