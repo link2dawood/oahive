@@ -1,4 +1,6 @@
-<x-app-layout>
+@extends('layouts.app')
+
+@section('content')
     {{-- Your custom styles remain the same --}}
         <style>
         body {
@@ -274,4 +276,4 @@
             });
         });
     </script>
-</x-app-layout>
+@endsection
