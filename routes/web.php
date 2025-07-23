@@ -25,7 +25,7 @@ Route::get('/', function () {
  Route::get('/create/campaign', [CampaignController::class, 'index'])->name('create.campaign');
  Route::post('store/campaign', [CampaignController::class, 'store'])->name('campaign.store');
   Route::get('/campaign/edit/{id}', [CampaignController::class, 'edit'])->name('campaign.edit');
-  Route::put('/campaign/edit/{id}', [CampaignController::class, 'update'])->name('campaign.edit');
+  Route::post('/campaign/edit/{id}', [CampaignController::class, 'update'])->name('campaign.edit');
   Route::get('/campaign/delete/{id}', [CampaignController::class, 'destroy'])->name('campaign.delete');
 
     Route::get('/contextual/campaign', [ContextualCampaignController::class, 'index'])->name('contextual.campaign');
