@@ -78,8 +78,7 @@
             margin-bottom: 15px;
         }
     </style>
-    
-    <!-- Tracking Codes -->
+
     @if($campaign->head_tracking)
         {!! $campaign->head_tracking !!}
     @endif
@@ -94,7 +93,7 @@
         <p><strong>Campaign:</strong> {{ $campaign->name }}</p>
         <p><strong>ASIN:</strong> {{ $campaign->asin }}</p>
         <p><strong>Marketplace:</strong> {{ strtoupper($campaign->market_place) }}</p>
-        
+
         <div class="loading" id="loadingSection">
             <p>Performing background keyword searches...</p>
             <div class="progress">
@@ -121,130 +120,105 @@
     </div>
 
     <script>
-        // Campaign data
-        const campaignId = {{ $campaign->id }};
-        const keywords = @json($campaign->keywords->pluck('name')->toArray());
-        const domain = '{{ $domain }}';
-        
-        let currentKeywordIndex = 0;
-        let searchLog = document.getElementById('searchLog');
-        let progressBar = document.getElementById('progressBar');
-        let currentAction = document.getElementById('currentAction');
-        
-        // Function to add log entry
-        function addLogEntry(message, type = 'status') {
-            const logEntry = document.createElement('div');
-            logEntry.className = 'search-item';
-            logEntry.innerHTML = `<span class="${type}">✓</span> ${message}`;
-            searchLog.appendChild(logEntry);
-            searchLog.scrollTop = searchLog.scrollHeight;
-        }
-        
-        // Function to update progress
-        function updateProgress(percentage) {
-            progressBar.style.width = percentage + '%';
-        }
-        
-        // Function to perform keyword search
-        async function performKeywordSearch(keyword, index) {
-            try {
-                currentAction.textContent = `Searching for: ${keyword}`;
-                
-                // Make search request
-                const response = await fetch(`/contextual/campaign/search/${campaignId}?keyword=${encodeURIComponent(keyword)}`);
-                const data = await response.json();
-                
-                if (data.success) {
-                    // Create hidden iframe to perform background search
-                    const iframe = document.createElement('iframe');
-                    iframe.style.display = 'none';
-                    iframe.src = data.search_url;
-                    document.body.appendChild(iframe);
-                    
-                    // Log the search
-                    addLogEntry(`Background search: "${keyword}" on ${domain}`, 'status');
-                    
-                    // Remove iframe after a short delay
-                    setTimeout(() => {
-                        document.body.removeChild(iframe);
-                    }, 2000);
-                    
-                    return true;
-                } else {
-                    addLogEntry(`Failed to search: "${keyword}"`, 'error');
-                    return false;
-                }
-            } catch (error) {
-                addLogEntry(`Error searching: "${keyword}" - ${error.message}`, 'error');
-                return false;
+        if (window.hasRunContextualCampaign) {
+            console.warn('Contextual campaign script already executed. Skipping...');
+        } else {
+            window.hasRunContextualCampaign = true;
+
+            const campaignId = {{ $campaign->id }};
+            const keywords = @json($campaign->keywords->pluck('name')->toArray());
+            const domain = '{{ $domain }}';
+
+            let searchLog = document.getElementById('searchLog');
+            let progressBar = document.getElementById('progressBar');
+            let currentAction = document.getElementById('currentAction');
+
+            function addLogEntry(message, type = 'status') {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'search-item';
+                logEntry.innerHTML = `<span class="${type}">✓</span> ${message}`;
+                searchLog.appendChild(logEntry);
+                searchLog.scrollTop = searchLog.scrollHeight;
             }
-        }
-        
-        // Function to perform all searches sequentially
-        async function performAllSearches() {
-            if (keywords.length === 0) {
-                addLogEntry('No keywords found, proceeding to final destination', 'status');
-                showFinalRedirect();
-                return;
+
+            function updateProgress(percentage) {
+                progressBar.style.width = percentage + '%';
             }
-            
-            for (let i = 0; i < keywords.length; i++) {
-                await performKeywordSearch(keywords[i], i);
-                
-                // Update progress
-                const progress = ((i + 1) / keywords.length) * 90; // Reserve 10% for final step
-                updateProgress(progress);
-                
-                // Wait between searches to simulate realistic browsing
-                if (i < keywords.length - 1) {
-                    await new Promise(resolve => setTimeout(resolve, 1500));
+
+            async function performKeywordSearch(keyword, index) {
+                try {
+                    currentAction.textContent = `Searching for: ${keyword}`;
+                    const response = await fetch(`/contextual/campaign/search/${campaignId}?keyword=${encodeURIComponent(keyword)}`);
+                    const data = await response.json();
+
+                    if (data.success && data.search_url) {
+                        const iframe = document.createElement('iframe');
+                        iframe.style.display = 'none';
+                        iframe.src = data.search_url;
+                        document.body.appendChild(iframe);
+
+                        addLogEntry(`Searched "${keyword}" via Google redirect`, 'status');
+
+                        setTimeout(() => {
+                            if (iframe && iframe.parentNode) iframe.remove();
+                        }, 2000);
+                    } else {
+                        addLogEntry(`Search failed: "${keyword}"`, 'error');
+                    }
+                } catch (e) {
+                    addLogEntry(`Error: ${e.message}`, 'error');
                 }
             }
-            
-            // Complete the progress
-            updateProgress(100);
-            currentAction.textContent = 'All searches completed!';
-            
-            // Wait a moment then show final redirect
-            setTimeout(showFinalRedirect, 1000);
-        }
-        
-        // Function to show final redirect section
-        function showFinalRedirect() {
-            document.getElementById('loadingSection').style.display = 'none';
-            document.getElementById('finalRedirect').style.display = 'block';
-            addLogEntry('Ready for final redirect to destination', 'status');
-        }
-        
-        // Function to perform final redirect
-        async function performFinalRedirect() {
-            try {
-                const response = await fetch(`/contextual/campaign/final/${campaignId}`);
-                const data = await response.json();
-                
-                if (data.success) {
-                    addLogEntry(`Redirecting to: ${data.final_url}`, 'status');
-                    
-                    // Perform the redirect
-                    setTimeout(() => {
-                        window.location.href = data.final_url;
-                    }, 500);
-                } else {
-                    addLogEntry('Failed to get final destination URL', 'error');
+
+            async function performAllSearches() {
+                if (!keywords.length) {
+                    addLogEntry('No keywords to search.', 'error');
+                    showFinalRedirect();
+                    return;
                 }
-            } catch (error) {
-                addLogEntry(`Error: ${error.message}`, 'error');
+
+                for (let i = 0; i < keywords.length; i++) {
+                    await performKeywordSearch(keywords[i], i);
+                    updateProgress(((i + 1) / keywords.length) * 90);
+                    if (i < keywords.length - 1) await new Promise(r => setTimeout(r, 1500));
+                }
+
+                updateProgress(100);
+                currentAction.textContent = 'All searches completed!';
+                setTimeout(showFinalRedirect, 1000);
             }
+
+            function showFinalRedirect() {
+                document.getElementById('loadingSection').style.display = 'none';
+                document.getElementById('finalRedirect').style.display = 'block';
+                addLogEntry('Ready for final redirect', 'status');
+            }
+
+            async function performFinalRedirect() {
+                try {
+                    const response = await fetch(`/contextual/campaign/final/${campaignId}`);
+                    const data = await response.json();
+
+                    if (data.success && data.final_url) {
+                        addLogEntry(`Redirecting to: ${data.final_url}`, 'status');
+                        setTimeout(() => {
+                            window.location.href = data.final_url;
+                        }, 500);
+                    } else {
+                        addLogEntry('Redirect URL not found', 'error');
+                    }
+                } catch (error) {
+                    addLogEntry(`Redirect failed: ${error.message}`, 'error');
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                setTimeout(() => {
+                    addLogEntry(`Starting contextual search for ${keywords.length} keywords`, 'status');
+                    performAllSearches();
+                }, 1000);
+            });
         }
-        
-        // Start the process when page loads
-        document.addEventListener('DOMContentLoaded', function() {
-            // Wait a moment for page to fully load
-            setTimeout(() => {
-                addLogEntry(`Starting contextual search for ${keywords.length} keywords`, 'status');
-                performAllSearches();
-            }, 1000);
-        });
     </script>
 </body>
 </html>

@@ -28,6 +28,21 @@ class CampaignController extends Controller
     {
         return view('campaign.create');
     }
+    public function redirectViaGoogle($id, Request $request)
+{
+    $campaign = Campaign::with('keywords')->findOrFail($id);
+
+    // Get search keyword (first one)
+    $keyword = $campaign->keywords->first()?->name ?? $campaign->name;
+
+    // Build Amazon destination URL
+    $amazonUrl = $campaign->link; // Already contains ?k=...&gclid=...&maas=...
+
+    // Build fake Google query URL for display simulation (does not really search Google)
+    $googleQuery = "https://www.google.com/search?q=" . urlencode($keyword);
+
+    return view('campaign.redirect', compact('googleQuery', 'amazonUrl', 'keyword'));
+}
 
     public function store(Request $request)
     {
@@ -55,11 +70,11 @@ class CampaignController extends Controller
 
         // Generate the Google Redirect URL using the new logic
         $redirectUrl = $this->generateGoogleRedirectUrl($campaign, $keywords);
-
+   
         // Save the redirect URL as the campaign link
         $campaign->link = $redirectUrl;
         $campaign->save();
-
+    
         return redirect(url('/dashboard'))->with('success', 'Campaign created successfully!');
     }
 
@@ -105,55 +120,52 @@ class CampaignController extends Controller
     /**
      * Generate Google Redirect URL with proper structure
      */
-    private function generateGoogleRedirectUrl($campaign, $keywords)
-    {
-        // Get marketplace domain mapping
-        $marketplaceDomains = [
-            'com' => 'www.amazon.com',
-            'ca' => 'www.amazon.ca',
-            'com.mx' => 'www.amazon.com.mx',
-            'co.uk' => 'www.amazon.co.uk',
-            'de' => 'www.amazon.de',
-            'es' => 'www.amazon.es',
-            'fr' => 'www.amazon.fr',
-            'co.in' => 'www.amazon.in',
-            'it' => 'www.amazon.it',
-            'co.jp' => 'www.amazon.co.jp',
-            'com.br' => 'www.amazon.com.br'
-        ];
+   private function generateGoogleRedirectUrl($campaign, $keywords)
+{
+    $marketplaceDomains = [
+        'com' => 'www.amazon.com',
+        'ca' => 'www.amazon.ca',
+        'com.mx' => 'www.amazon.com.mx',
+        'co.uk' => 'www.amazon.co.uk',
+        'de' => 'www.amazon.de',
+        'es' => 'www.amazon.es',
+        'fr' => 'www.amazon.fr',
+        'co.in' => 'www.amazon.in',
+        'it' => 'www.amazon.it',
+        'co.jp' => 'www.amazon.co.jp',
+        'com.br' => 'www.amazon.com.br'
+    ];
 
-        $domain = $marketplaceDomains[$campaign->market_place] ?? 'www.amazon.com';
+    $domain = $marketplaceDomains[$campaign->market_place] ?? 'www.amazon.com';
 
-        // Use the first keyword as the main search term, or generate from campaign name if no keywords
-        $searchKeyword = !empty($keywords) ? $keywords[0] : str_replace(' ', '+', strtolower($campaign->name));
-        $searchKeyword = str_replace(' ', '+', $searchKeyword);
+    // Prepare Amazon search URL
+    $searchKeyword = !empty($keywords) ? $keywords[0] : str_replace(' ', '+', strtolower($campaign->name));
+    $gclid = $this->generateGclid($campaign);
 
-        // Generate unique identifiers
-        $gclid = $this->generateGclid($campaign);
+    $params = [
+        'k' => $searchKeyword,
+        'hidden-keywords' => $campaign->asin,
+        'gclid' => $gclid,
+    ];
+
+    if (!empty($campaign->mass)) {
         $maasId = $this->generateMaasId($campaign);
         $affiliateTag = $this->getAffiliateTag($campaign);
-
-        // Build the URL components
-        $baseUrl = "https://{$domain}/s";
-        $params = [
-            'k' => $searchKeyword,
-            'hidden-keywords' => $campaign->asin,
-            'gclid' => $gclid,
-            'maas' => '%3Fmaas%3D' . $maasId,
-            'tag' => $affiliateTag,
-            'ref' => 'aa_' . $affiliateTag
-        ];
-
-        // Add mass parameter if provided
-        if (!empty($campaign->mass)) {
-            $params['mass'] = $campaign->mass;
-        }
-
-        // Build query string
-        $queryString = http_build_query($params);
-
-        return $baseUrl . '?' . $queryString;
+        $params['maas'] = "?maas={$maasId}";
+        $params['tag'] = $affiliateTag;
+        $params['ref'] = 'aa_' . $affiliateTag;
     }
+
+    // Step 1: Build the Amazon URL
+    $amazonUrl = "https://{$domain}/s?" . http_build_query($params);
+
+    // Step 2: Encode the Amazon URL into a Google redirect wrapper
+    $googleRedirectUrl = "https://www.google.com/url?url=" . urlencode($amazonUrl) . "&sa=t";
+
+    return $amazonUrl;
+}
+
+
 
     /**
      * Generate unique GCLID for campaign tracking

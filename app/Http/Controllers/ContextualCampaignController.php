@@ -9,8 +9,8 @@ use Illuminate\Http\Request;
 class ContextualCampaignController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     */
+    * Display a listing of the resource.
+    */
     public function index()
     {
         return view('contextual.create');
@@ -96,29 +96,156 @@ class ContextualCampaignController extends Controller
     }
 
     /**
-     * Generate contextual campaign link
-     */
+    * Generate contextual campaign link
+    */
+    // public function generateLink($id)
+    // {
+
+    //     $campaign = ContextualCampaign::with('keywords')->findOrFail($id);
+
+    //     // Marketplace domain map
+    //     $marketplaceDomains = [
+    //         'com' => 'amazon.com',
+    //         'ca' => 'amazon.ca',
+    //         'com.mx' => 'amazon.com.mx',
+    //         'co.uk' => 'amazon.co.uk',
+    //         'de' => 'amazon.de',
+    //         'es' => 'amazon.es',
+    //         'fr' => 'amazon.fr',
+    //         'co.in' => 'amazon.in',
+    //         'it' => 'amazon.it',
+    //         'co.jp' => 'amazon.co.jp',
+    //         'com.br' => 'amazon.com.br'
+    //     ];
+
+    //     $domain = $marketplaceDomains[$campaign->market_place] ?? 'amazon.com';
+    //     // $domain = url('/');
+    //     // Decide whether to use intermediate or direct product page
+    //     if ($campaign->head_tracking || $campaign->body_tracking) {
+    //         // Use intermediate tracking step
+    //         $contextualUrl = route('contextual.campaign.execute', [
+    //             'id' => $campaign->id,
+    //             'token' => $this->generateSecureToken($campaign)
+    //         ]);
+    //     } else {
+    //         // Direct product detail page
+    //         $contextualUrl = "https://{$domain}/dp/{$campaign->asin}?ref=contextual_campaign_{$campaign->id}";
+    //     }
+
+
+
+    //     return response()->json([
+    //         'success' => true,
+    //         'campaign_link' => $contextualUrl,
+    //         'campaign_name' => $campaign->name,
+    //         'keywords_count' => $campaign->keywords->count()
+    //     ]);
+    // }
+
     public function generateLink($id)
-    {
+{
+    try {
         $campaign = ContextualCampaign::with('keywords')->findOrFail($id);
 
-        // Generate the contextual link URL
-        $contextualUrl = route('contextual.campaign.execute', [
-            'id' => $campaign->id,
-            'token' => $this->generateSecureToken($campaign)
-        ]);
+        // Check for empty link
+        if (empty($campaign->link)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Campaign link not set'
+            ], 422);
+        }
+
+        $token = $this->generateSecureTokennew($campaign);
+
+        $redirectUrl = url("/api/contextualRedirect/{$token}");
 
         return response()->json([
             'success' => true,
-            'campaign_link' => $contextualUrl,
+            'campaign_link' => $redirectUrl,
             'campaign_name' => $campaign->name,
             'keywords_count' => $campaign->keywords->count()
         ]);
+    } catch (\Exception $e) {
+        \Log::error('generateLink error', [
+            'id' => $id,
+            'error' => $e->getMessage(),
+        ]);
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Internal Server Error'
+        ], 500);
+    }
+}
+
+
+private function generateSecureTokennew($campaign)
+{
+    if ($campaign->token) {
+        return $campaign->token;
     }
 
+    // Generate token
+    $token = hash('sha256', $campaign->id . $campaign->created_at . config('app.key'));
+
+    // Save to DB
+    $campaign->token = $token;
+    $campaign->save();
+
+    return $token;
+}
+
+// public function contextualRedirect($token)
+// {
+//     $campaign = ContextualCampaign::where('token',$token)->get()->first(); // Your logic to get the campaign from token
+
+//     if (!$campaign || !$campaign->link) {
+//         abort(404);
+//     }
+
+//     return redirect()->away($campaign->link); // This will send the user to the campaign's actual link
+// }
+
+
+public function contextualRedirect($token)
+{
+    $campaign = ContextualCampaign::with('keywords')->where('token', $token)->firstOrFail();
+
+    $keywords = $campaign->keywords->pluck('name')->toArray(); // array of all keywords
+
+    $domain = match ($campaign->market_place) {
+        'com' => 'amazon.com',
+        'ca' => 'amazon.ca',
+        'com.mx' => 'amazon.com.mx',
+        'co.uk' => 'amazon.co.uk',
+        'de' => 'amazon.de',
+        'es' => 'amazon.es',
+        'fr' => 'amazon.fr',
+        'co.in' => 'amazon.in',
+        'it' => 'amazon.it',
+        'co.jp' => 'amazon.co.jp',
+        'com.br' => 'amazon.com.br',
+        default => 'amazon.com'
+    };
+
+    return view('contextual.redirect', [
+        'domain' => $domain,
+        'keywords' => $keywords,
+        'finalUrl' => $campaign->link
+    ]);
+}
+
+
+
+
+
+
+
+
+
     /**
-     * Execute contextual campaign with background searches
-     */
+    * Execute contextual campaign with background searches
+    */
     public function executeCampaign($id, Request $request)
     {
         $campaign = ContextualCampaign::with('keywords')->findOrFail($id);
@@ -154,8 +281,8 @@ class ContextualCampaignController extends Controller
     }
 
     /**
-     * API endpoint for keyword searches (used by frontend)
-     */
+    * API endpoint for keyword searches (used by frontend)
+    */
     public function performSearch($id, Request $request)
     {
         $campaign = ContextualCampaign::with('keywords')->findOrFail($id);
@@ -189,8 +316,8 @@ class ContextualCampaignController extends Controller
     }
 
     /**
-     * Generate final ASIN URL
-     */
+    * Generate final ASIN URL
+    */
     public function getFinalUrl($id, Request $request)
     {
         $campaign = ContextualCampaign::findOrFail($id);
@@ -230,16 +357,16 @@ class ContextualCampaignController extends Controller
     }
 
     /**
-     * Generate secure token for campaign
-     */
+    * Generate secure token for campaign
+    */
     private function generateSecureToken($campaign)
     {
         return hash('sha256', $campaign->id . $campaign->created_at . config('app.key'));
     }
 
     /**
-     * Log campaign execution
-     */
+    * Log campaign execution
+    */
     private function logCampaignExecution($campaign, $request)
     {
         \Log::info('Contextual Campaign Executed', [

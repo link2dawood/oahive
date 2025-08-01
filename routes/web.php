@@ -12,7 +12,20 @@ use Illuminate\Support\Facades\Route;
 // Route::get('/dashboard', function () {
 //     return view('dashboard');
 // })->middleware(['auth', 'verified'])->name('dashboard');
+ // Add these routes to your existing contextual campaign routes
+    Route::get('/contextual/campaign/view/{id}', [ContextualCampaignController::class, 'viewOnAmazon'])->name('contextual.campaign.view');
+    // Route::get('/contextual/campaign/link/{id}', [ContextualCampaignController::class, 'generateContextualLink'])->name('contextual.campaign.link');
+    Route::get('/api/contextualRedirect/{token}', [ContextualCampaignController::class, 'contextualRedirect'])->name('contextual.redirect');
 
+    // Contextual Campaign Execution Routes
+    Route::get('/contextual/campaign/execute/{id}', [ContextualCampaignController::class, 'executeCampaign'])->name('contextual.campaign.execute');
+    Route::get('/contextual/campaign/search/{id}', [ContextualCampaignController::class, 'performSearch'])->name('contextual.campaign.search');
+    Route::get('/contextual/campaign/final/{id}', [ContextualCampaignController::class, 'getFinalUrl'])->name('contextual.campaign.final');
+    Route::get('/contextual/campaign/link/{id}', [ContextualCampaignController::class, 'generateLink'])->name('contextual.campaign.link');
+// Add this route for Google campaign link generation
+    Route::get('/campaign/link/{id}', [CampaignController::class, 'generateCampaignLink'])->name('campaign.link');
+    Route::get('/campaign/redirect/{id}', [CampaignController::class, 'redirectViaGoogle'])
+    ->name('campaign.redirect');
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -28,8 +41,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/campaign/edit/{id}', [CampaignController::class, 'edit'])->name('campaign.edit');
     Route::post('/campaign/edit/{id}', [CampaignController::class, 'update'])->name('campaign.edit');
     Route::get('/campaign/delete/{id}', [CampaignController::class, 'destroy'])->name('campaign.delete');
-    // Add this route for Google campaign link generation
-    Route::get('/campaign/link/{id}', [CampaignController::class, 'generateCampaignLink'])->name('campaign.link');
+    
 
 
     Route::get('/contextual/campaign', [ContextualCampaignController::class, 'index'])->name('contextual.campaign');
@@ -38,15 +50,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/contextual/campaign/edit/{id}', [ContextualCampaignController::class, 'update'])->name('contextual.campaign.update');
     Route::get('/contextual/campaign/delete/{id}', [ContextualCampaignController::class, 'destroy'])->name('contextual.campaign.delete');
 
-    // Add these routes to your existing contextual campaign routes
-    Route::get('/contextual/campaign/view/{id}', [ContextualCampaignController::class, 'viewOnAmazon'])->name('contextual.campaign.view');
-    Route::get('/contextual/campaign/link/{id}', [ContextualCampaignController::class, 'generateContextualLink'])->name('contextual.campaign.link');
-
-    // Contextual Campaign Execution Routes
-    Route::get('/contextual/campaign/execute/{id}', [ContextualCampaignController::class, 'executeCampaign'])->name('contextual.campaign.execute');
-    Route::get('/contextual/campaign/search/{id}', [ContextualCampaignController::class, 'performSearch'])->name('contextual.campaign.search');
-    Route::get('/contextual/campaign/final/{id}', [ContextualCampaignController::class, 'getFinalUrl'])->name('contextual.campaign.final');
-    Route::get('/contextual/campaign/link/{id}', [ContextualCampaignController::class, 'generateLink'])->name('contextual.campaign.link');
 
 
     Route::get('/users', [UserController::class, 'list'])->name('admin.users');
