@@ -209,10 +209,13 @@ private function generateSecureTokennew($campaign)
 
 public function contextualRedirect($token)
 {
+    // Fetch campaign data from the database
     $campaign = ContextualCampaign::with('keywords')->where('token', $token)->firstOrFail();
 
-    $keywords = $campaign->keywords->pluck('name')->toArray(); // array of all keywords
+    // Extract keywords as an array
+    $keywords = $campaign->keywords->pluck('name')->toArray();
 
+    // Determine the domain based on the marketplace
     $domain = match ($campaign->market_place) {
         'com' => 'amazon.com',
         'ca' => 'amazon.ca',
@@ -228,13 +231,16 @@ public function contextualRedirect($token)
         default => 'amazon.com'
     };
 
+    // Final URL for redirection after processing
+    $finalUrl = $campaign->link;
+
+    // Pass data to the view
     return view('contextual.redirect', [
         'domain' => $domain,
         'keywords' => $keywords,
-        'finalUrl' => $campaign->link
+        'finalUrl' => $finalUrl
     ]);
 }
-
 
 
 

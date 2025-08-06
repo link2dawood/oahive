@@ -9,11 +9,29 @@ use Illuminate\Support\Facades\Route;
 
 
 
+
+Route::get('/proxy', function () {
+    $url = request()->get('url'); // Get the URL to proxy
+
+    // Make the request to the provided URL
+    try {
+        $response = Http::withHeaders([
+            'referer' => 'https://oahive.com',
+        ])->get($url);
+
+        // Return the response from the external server (Amazon in this case)
+        return response($response->body(), $response->status())
+            ->header('Content-Type', 'application/json');
+    } catch (\Exception $e) {
+        return response("Error fetching URL", 500);
+    }
+});
+
 // Route::get('/dashboard', function () {
 //     return view('dashboard');
 // })->middleware(['auth', 'verified'])->name('dashboard');
  // Add these routes to your existing contextual campaign routes
-    Route::get('/contextual/campaign/view/{id}', [ContextualCampaignController::class, 'viewOnAmazon'])->name('contextual.campaign.view');
+    // Route::get('/contextual/campaign/view/{id}', [ContextualCampaignController::class, 'viewOnAmazon'])->name('contextual.campaign.view');
     // Route::get('/contextual/campaign/link/{id}', [ContextualCampaignController::class, 'generateContextualLink'])->name('contextual.campaign.link');
     Route::get('/api/contextualRedirect/{token}', [ContextualCampaignController::class, 'contextualRedirect'])->name('contextual.redirect');
 
@@ -30,6 +48,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
     Route::get('/', function () {
         return redirect('/dashboard');
@@ -39,7 +58,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/create/campaign', [CampaignController::class, 'index'])->name('create.campaign');
     Route::post('store/campaign', [CampaignController::class, 'store'])->name('campaign.store');
     Route::get('/campaign/edit/{id}', [CampaignController::class, 'edit'])->name('campaign.edit');
-    Route::post('/campaign/edit/{id}', [CampaignController::class, 'update'])->name('campaign.edit');
+    Route::post('/campaign/edit/{id}', [CampaignController::class, 'update'])->name('campaign.update');
     Route::get('/campaign/delete/{id}', [CampaignController::class, 'destroy'])->name('campaign.delete');
     
 

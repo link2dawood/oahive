@@ -1,5 +1,4 @@
 @extends('layouts.guest')
-
 @section('content')
 <div class="container d-flex align-items-center justify-content-center" style="min-height: 100vh;">
     <div class="row w-100">
@@ -54,11 +53,9 @@
                         </div>
 
                         <div class="form-group text-center">
-                            @if (Route::has('password.request'))
-                                <a class="btn btn-link" href="{{ route('password.request') }}">
-                                    Forgot your password?
+                          <a class="btn btn-link" href="mailto:oahive@onexoluxion.xyz?subject=Support%20Request">
+                                    Contact Support
                                 </a>
-                            @endif
                         </div>
                     </form>
                 </div>

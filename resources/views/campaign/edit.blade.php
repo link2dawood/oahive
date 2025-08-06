@@ -15,7 +15,7 @@
                     </div>
 
                     <div class="card-body px-4 pb-4">
-                        <form action="{{ route('campaign.edit', $campaign->id ?? '') }}" method="POST">
+                        <form action="{{ route('campaign.update', $campaign->id ?? '') }}" method="POST">
                             @csrf
 
 
@@ -198,15 +198,6 @@
                                         </a>
                                     </div>
                                     <div class="col-sm-4">
-                                        <button type="button"
-                                                class="btn btn-outline-danger btn-lg btn-block"
-                                                data-toggle="modal"
-                                                data-target="#deleteModal">
-                                            <i class="fas fa-trash mr-2"></i>
-                                            Delete
-                                        </button>
-                                    </div>
-                                    <div class="col-sm-4">
                                         <button type="submit"
                                                 class="btn btn-success btn-lg btn-block">
                                             <i class="fas fa-save mr-2"></i>
@@ -218,40 +209,6 @@
                         </form>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Delete Confirmation Modal -->
-<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header border-0">
-                <h5 class="modal-title text-danger" id="deleteModalLabel">
-                    <i class="fas fa-exclamation-triangle mr-2"></i>
-                    Delete Campaign
-                </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <p class="mb-1">Are you sure you want to delete this campaign?</p>
-                <small class="text-muted">
-                    <strong>{{ $campaign->name ?? 'Campaign' }}</strong> - This action cannot be undone.
-                </small>
-            </div>
-            <div class="modal-footer border-0">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                <form action="{{ route('campaign.delete', $campaign->id ?? '') }}" method="POST" class="d-inline">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-danger">
-                        <i class="fas fa-trash mr-1"></i>
-                        Delete Campaign
-                    </button>
-                </form>
             </div>
         </div>
     </div>

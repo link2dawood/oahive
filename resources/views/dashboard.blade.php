@@ -451,11 +451,7 @@
     font-size: 0.85rem;
   }
 </style>
-
-<!-- Scripts -->
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-
+@push('scripts')
 <script>
   $(document).ready(function() {
     // Copy link functionality
@@ -476,76 +472,76 @@
     });
     // Handle contextual link generation
    // Replace the contextual link generation
-$('.get-contextual-link').on('click', function() {
-  const campaignId = $(this).data('id');
-  const button = $(this);
-  const originalText = button.html();
-
-  button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Generating...');
-
-  // Using fetch instead of $.get
-  fetch(`/contextual/campaign/link/${campaignId}`)
-    .then(response => response.json())
-    .then(data => {
-      if (data.success) {
-        // Copy to clipboard
-        navigator.clipboard.writeText(data.campaign_link).then(() => {
-          button.removeClass('btn-outline-info').addClass('btn-success');
-          button.html('<i class="fas fa-check mr-1"></i>Copied!');
-
+    $('.get-contextual-link').on('click', function() {
+      const campaignId = $(this).data('id');
+      const button = $(this);
+      const originalText = button.html();
+    
+      button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Generating...');
+    
+      // Using fetch instead of $.get
+      fetch(`/contextual/campaign/link/${campaignId}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            // Copy to clipboard
+            navigator.clipboard.writeText(data.campaign_link).then(() => {
+              button.removeClass('btn-outline-info').addClass('btn-success');
+              button.html('<i class="fas fa-check mr-1"></i>Copied!');
+    
+              setTimeout(() => {
+                button.removeClass('btn-success').addClass('btn-outline-info');
+                button.html(originalText);
+                button.prop('disabled', false);
+              }, 3000);
+            });
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          button.html('<i class="fas fa-times mr-1"></i>Error');
           setTimeout(() => {
-            button.removeClass('btn-success').addClass('btn-outline-info');
             button.html(originalText);
             button.prop('disabled', false);
-          }, 3000);
+          }, 2000);
         });
-      }
-    })
-    .catch(error => {
-      console.error('Error:', error);
-      button.html('<i class="fas fa-times mr-1"></i>Error');
-      setTimeout(() => {
-        button.html(originalText);
-        button.prop('disabled', false);
-      }, 2000);
     });
-});
-
-// Replace the Google campaign link generation
-$('.get-campaign-link').on('click', function() {
-  const campaignId = $(this).data('id');
-  const button = $(this);
-  const originalText = button.html();
-
-  button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Generating...');
-
-  // Using fetch instead of $.get
-  fetch(`/campaign/link/${campaignId}`)
-    .then(response => response.json())
-    .then(data => {
-      if (data.success) {
-        // Copy to clipboard
-        navigator.clipboard.writeText(data.campaign_link).then(() => {
-          button.removeClass('btn-outline-primary').addClass('btn-success');
-          button.html('<i class="fas fa-check mr-1"></i>Copied!');
-
+    
+    // Replace the Google campaign link generation
+    $('.get-campaign-link').on('click', function() {
+      const campaignId = $(this).data('id');
+      const button = $(this);
+      const originalText = button.html();
+    
+      button.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i>Generating...');
+    
+      // Using fetch instead of $.get
+      fetch(`/campaign/link/${campaignId}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            // Copy to clipboard
+            navigator.clipboard.writeText(data.campaign_link).then(() => {
+              button.removeClass('btn-outline-primary').addClass('btn-success');
+              button.html('<i class="fas fa-check mr-1"></i>Copied!');
+    
+              setTimeout(() => {
+                button.removeClass('btn-success').addClass('btn-outline-primary');
+                button.html(originalText);
+                button.prop('disabled', false);
+              }, 3000);
+            });
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          button.html('<i class="fas fa-times mr-1"></i>Error');
           setTimeout(() => {
-            button.removeClass('btn-success').addClass('btn-outline-primary');
             button.html(originalText);
             button.prop('disabled', false);
-          }, 3000);
+          }, 2000);
         });
-      }
-    })
-    .catch(error => {
-      console.error('Error:', error);
-      button.html('<i class="fas fa-times mr-1"></i>Error');
-      setTimeout(() => {
-        button.html(originalText);
-        button.prop('disabled', false);
-      }, 2000);
     });
-});
     function showCopySuccess(button, originalText) {
       button.removeClass('btn-outline-secondary').addClass('btn-success copied');
       button.html('<i class="fas fa-check mr-1"></i>Copied!');
@@ -668,5 +664,5 @@ $('.get-campaign-link').on('click', function() {
     }
   });
 </script>
-
+@endpush
 @endsection

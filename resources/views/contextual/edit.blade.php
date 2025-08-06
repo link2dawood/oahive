@@ -147,9 +147,13 @@
                                     @if(isset($campaign->keywords))
                                         @foreach ($campaign->keywords as $keyword)
                                             <span class="keyword-badge mr-1 mb-2 d-inline-flex align-items-center">
-                                                {{ $keyword->name ?? '' }}
-                                                <button type="button" class="btn-close ml-2" data-keyword="{{ strtolower($keyword->name ?? '') }}" aria-label="Remove">×</button>
+                                                {{ $keyword->name }}
+                                                <button type="button"
+                                                        class="btn-close ml-2"
+                                                        data-keyword="{{ strtolower(trim($keyword->name)) }}"
+                                                        aria-label="Remove">×</button>
                                             </span>
+
                                         @endforeach
                                     @endif
                                 </div>
@@ -405,10 +409,13 @@ $(document).ready(function () {
     let keywords = [];
 
     // Initialize keywords from existing campaign data
+    // FIX 1: use trimmed lowercase value
     $('#keywordTags .keyword-badge').each(function() {
-        const keywordText = $(this).text().replace('×', '').trim();
-        if (keywordText) {
-            keywords.push(keywordText.toLowerCase());
+        const rawText = $(this).text().replace('×', '').trim().toLowerCase();
+        if (rawText) {
+            keywords.push(rawText);
+            // Set consistent data-keyword for existing buttons
+            $(this).find('.btn-close').attr('data-keyword', rawText);
         }
     });
 
@@ -501,18 +508,19 @@ $(document).ready(function () {
     }
 
     // Enable removing preloaded tags
-    $(document).on('click', '.btn-close', function () {
-        const keywordToRemove = $(this).data('keyword');
-        const keywordBadge = $(this).closest('.keyword-badge');
+              $('#keywordTags').on('click', '.btn-close', function () {
+                const keywordToRemove = $(this).data('keyword');
+                const badge = $(this).closest('.keyword-badge');
+                
+                if (keywordToRemove) {
+                    keywords = keywords.filter(k => k !== keywordToRemove.toLowerCase());
+                    badge.fadeOut(300, function () {
+                        $(this).remove();
+                        updateHiddenInput();
+                    });
+                }
+            }); // ✅ properly closes the outer event handler
 
-        // Remove from keywords array
-        keywords = keywords.filter(k => k !== keywordToRemove);
-
-        keywordBadge.fadeOut(300, function() {
-            $(this).remove();
-            updateHiddenInput();
-        });
-    });
 
     // ASIN validation
     $('#asin').on('input', function() {

@@ -78,43 +78,103 @@ class CampaignController extends Controller
         return redirect(url('/dashboard'))->with('success', 'Campaign created successfully!');
     }
 
+    // public function update(Request $request, $id)
+    // {
+    //     $campaign = Campaign::findOrFail($id);
+
+    //     // Update campaign fields
+    //     $campaign->name = $request->name;
+    //     $campaign->asin = $request->asin;
+    //     $campaign->market_place = $request->market_place;
+    //     $campaign->mass = $request->mass;
+    //     $campaign->user_id = auth()->user()->id;
+    //     $campaign->save();
+
+    //     // Delete old keywords
+    //     $campaign->keywords()->delete();
+
+    //     // Add new keywords
+    //     $keywords = $request->keyword ?? [];
+    //     $weights = $request->weight ?? [];
+
+    //     foreach ($keywords as $index => $keyword) {
+    //         if ($keyword) {
+    //             KeyWord::create([
+    //                 'campaign_id' => $campaign->id,
+    //                 'name' => $keyword,
+    //                 'value' => $weights[$index] ?? null,
+    //             ]);
+    //         }
+    //     }
+
+    //     // Regenerate the Google Redirect URL
+    //     $redirectUrl = $this->generateGoogleRedirectUrl($campaign, $keywords);
+
+    //     // Update campaign link
+    //     $campaign->link = $redirectUrl;
+    //     $campaign->save();
+
+    //     return redirect(url('/dashboard'))->with('success', 'Campaign updated successfully!');
+    // }
     public function update(Request $request, $id)
     {
+        // 1) Validate
+        $data = $request->validate([
+            'name'                    => 'required|string|max:255',
+            'asin'                    => 'required|string|max:50',
+            'market_place'            => 'required|string',
+            'mass'                    => 'nullable|string|max:100',
+            'existing_keyword.*.name' => 'nullable|string|max:255',
+            'existing_keyword.*.value'=> 'nullable|integer|min:1',
+            'deleted_keywords'        => 'nullable|array',
+            'deleted_keywords.*'      => 'integer',
+            'new_keyword.*'           => 'nullable|string|max:255',
+            'new_weight.*'            => 'nullable|integer|min:1',
+        ]);
+
+        // 2) Update Campaign core fields
         $campaign = Campaign::findOrFail($id);
+        $campaign->update([
+            'name'         => $data['name'],
+            'asin'         => $data['asin'],
+            'market_place' => $data['market_place'],
+            'mass'         => $data['mass'] ?? null,
+        ]);
 
-        // Update campaign fields
-        $campaign->name = $request->name;
-        $campaign->asin = $request->asin;
-        $campaign->market_place = $request->market_place;
-        $campaign->mass = $request->mass;
-        $campaign->user_id = auth()->user()->id;
-        $campaign->save();
+        // 3) Delete any keywords the user removed
+        if (!empty($data['deleted_keywords'])) {
+            KeyWord::whereIn('id', $data['deleted_keywords'])->delete();
+        }
 
-        // Delete old keywords
-        $campaign->keywords()->delete();
+        // 4) Update existing keywords
+        foreach ($data['existing_keyword'] ?? [] as $kwId => $kw) {
+            if (trim($kw['name'] ?? '') !== '') {
+                KeyWord::where('id', $kwId)
+                       ->update([
+                            'name'  => $kw['name'],
+                            'value' => $kw['value'] ?? null,
+                       ]);
+            }
+        }
 
-        // Add new keywords
-        $keywords = $request->keyword ?? [];
-        $weights = $request->weight ?? [];
-
-        foreach ($keywords as $index => $keyword) {
-            if ($keyword) {
+        // 5) Insert brand-new keywords
+        foreach ($data['new_keyword'] ?? [] as $idx => $name) {
+            if (trim($name) !== '') {
                 KeyWord::create([
                     'campaign_id' => $campaign->id,
-                    'name' => $keyword,
-                    'value' => $weights[$index] ?? null,
+                    'name'        => $name,
+                    'value'       => $data['new_weight'][$idx] ?? null,
                 ]);
             }
         }
 
-        // Regenerate the Google Redirect URL
-        $redirectUrl = $this->generateGoogleRedirectUrl($campaign, $keywords);
-
-        // Update campaign link
-        $campaign->link = $redirectUrl;
+        // 6) Regenerate your redirect link
+        $allKW = $campaign->keywords()->pluck('name')->all();
+        $campaign->link = $this->generateGoogleRedirectUrl($campaign, $allKW);
         $campaign->save();
 
-        return redirect(url('/dashboard'))->with('success', 'Campaign updated successfully!');
+        return redirect()->route('dashboard')
+                         ->with('success', 'Campaign updated successfully!');
     }
 
     /**

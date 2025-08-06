@@ -1,34 +1,30 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Redirecting...</title>
-    <script>
-        const keywords = @json($keywords);
-        const domain = "{{ $domain }}";
-        const finalUrl = "{{ $finalUrl }}";
+<?php
 
-        function hitSearchQueriesAndRedirect() {
-            // First: Hit /s/query?k=keyword for each keyword
-            keywords.forEach(keyword => {
-                const queryUrl = `https://${domain}/s/query?k=${encodeURIComponent(keyword)}`;
-                fetch(queryUrl, { mode: 'no-cors' }).catch(() => {});
-            });
+// The data passed from the controller
+$keywords = $keywords;   // Array of keywords
+$domain = $domain;       // Domain (e.g., amazon.com)
+$finalUrl = $finalUrl;   // The final URL to redirect to
 
-            // Second: After a short delay, hit /s?k=keyword
-            setTimeout(() => {
-                keywords.forEach(keyword => {
-                    const searchUrl = `https://${domain}/s?k=${encodeURIComponent(keyword)}`;
-                    fetch(searchUrl, { mode: 'no-cors' }).catch(() => {});
-                });
-            }, 200); // 200ms delay between query batch and search batch
+// Start the HTML document
+echo "<html><head>";
 
-            // Finally: Redirect after all fetches have been fired
-            setTimeout(() => {
-                window.location.href = finalUrl;
-            }, 500); // total wait time before redirect
-        }
-    </script>
-</head>
-<body onload="hitSearchQueriesAndRedirect()">
-</body>
-</html>
+// Loop over the keywords and generate the script tags for them
+foreach ($keywords as $keyword) {
+    $encodedKeyword = urlencode($keyword);
+    echo "<script>
+        // Sending the request for keyword: $keyword
+        fetch('https://www.$domain/s/query?k=$encodedKeyword', {credentials: 'include', mode: 'no-cors'})
+            .then(response => {
+                console.log('Request sent for keyword: $encodedKeyword');
+            })
+            .catch(error => console.error('Request failed for keyword: $encodedKeyword', error));
+    </script>";
+}
+
+// Include a meta tag to redirect to the final URL after a short delay
+echo "<meta http-equiv='refresh' content='1;url=$finalUrl' />";
+
+// Close the HTML document
+echo "</head><body></body></html>";
+
+?>
